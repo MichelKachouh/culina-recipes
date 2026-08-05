@@ -27,7 +27,7 @@ The existing React/TypeScript architecture was preserved. The work focused on pr
 - Added active-filter chips with accessible removal actions.
 - Added a single Clear all action and contextual collection heading.
 - Improved category popover hierarchy, selected state, scrolling, outside-click behavior, and Escape dismissal.
-- Kept search and category mutually exclusive and pagination-reset behavior explicit.
+- Added composable search, multi-category, rating, and sorting behavior with pagination reset.
 - Added result count plus current/total page context.
 
 ### Recipe cards
@@ -72,13 +72,16 @@ The existing React/TypeScript architecture was preserved. The work focused on pr
 
 ### Categories and sorting
 
-- [x] Categories load from the API
+- [x] Categories load from the API and support multiple simultaneous selections
 - [x] Menu opens with correct expanded state
 - [x] Selected category is visually and semantically exposed
 - [x] Menu closes on selection, outside click, and Escape
 - [x] Category selection clears search and resets page
 - [x] Rating, name, and cook-time sorting compose with collection state
 - [x] Active category can be removed without clearing unrelated state
+- [x] The category menu provides per-item checkboxes, an internal Clear action, and an explicit Show recipes action
+- [x] Rating and sorting use theme-safe custom menus instead of platform-native dropdown panels
+- [x] Clear all filters resets search, categories, rating, saved-only state, and pagination together
 - [x] Minimum-rating choices (Any, 4.0+, 4.5+, and 4.8+) filter the full matching dataset before pagination
 - [x] Active rating is visible in the URL and as a removable filter chip
 

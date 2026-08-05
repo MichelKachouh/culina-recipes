@@ -7,7 +7,7 @@ describe('recipe request composition', () => {
   it('composes search, pagination, and sorting in one valid query string', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ recipes: [], total: 0, skip: 12, limit: 12 }) })
     vi.stubGlobal('fetch', fetchMock)
-    await getRecipes({ page: 2, query: 'pizza', tag: '', sort: 'rating' })
+    await getRecipes({ page: 2, query: 'pizza', tags: [], sort: 'rating' })
     const requested = new URL(fetchMock.mock.calls[0][0] as string)
     expect(requested.pathname).toBe('/recipes/search')
     expect(Object.fromEntries(requested.searchParams)).toEqual({ q: 'pizza', limit: '12', skip: '12', sortBy: 'rating', order: 'desc' })
@@ -21,10 +21,21 @@ describe('recipe request composition', () => {
     ]
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ recipes, total: 3, skip: 0, limit: 0 }) })
     vi.stubGlobal('fetch', fetchMock)
-    const result = await getRecipes({ page: 1, query: '', tag: '', sort: 'rating', minRating: 4.8 })
+    const result = await getRecipes({ page: 1, query: '', tags: [], sort: 'rating', minRating: 4.8 })
     const requested = new URL(fetchMock.mock.calls[0][0] as string)
     expect(requested.searchParams.get('limit')).toBe('0')
     expect(result.recipes.map((recipe) => recipe.id)).toEqual([1, 3])
     expect(result.total).toBe(2)
+  })
+
+  it('combines multiple category choices with rating filtering', async () => {
+    const recipes = [
+      { id: 1, rating: 4.9, tags: ['Italian'] },
+      { id: 2, rating: 4.8, tags: ['Asian'] },
+      { id: 3, rating: 4.9, tags: ['Dessert'] },
+    ]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ recipes, total: 3, skip: 0, limit: 0 }) }))
+    const result = await getRecipes({ page: 1, query: '', tags: ['Italian', 'Asian'], sort: 'rating', minRating: 4.8 })
+    expect(result.recipes.map((recipe) => recipe.id)).toEqual([1, 2])
   })
 })
