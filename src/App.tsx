@@ -1,0 +1,71 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { ArrowLeft, ArrowRight, Bookmark, ChefHat, Clock3, Heart, Search, SlidersHorizontal, Star, Users, UtensilsCrossed, X } from 'lucide-react'
+import { BrowserRouter, Link, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { getRecipe, getRecipes, getTags } from './api'
+import { useFavorites, useFetch } from './hooks'
+import type { Recipe, SortKey } from './types'
+import './App.css'
+
+function Brand() {
+  return <Link className="brand" to="/" aria-label="Mise recipe collection home"><span className="brand-mark"><UtensilsCrossed size={18}/></span><span>MISE</span></Link>
+}
+
+function Header({ count }: { count: number }) {
+  return <header><Brand/><Link className="saved-link" to="/?favorites=true"><Heart size={17}/><span>Saved</span>{count > 0 && <b>{count}</b>}</Link></header>
+}
+
+function FavoriteButton({ recipe, active, toggle, large = false }: { recipe: Recipe; active: boolean; toggle: (id: number) => void; large?: boolean }) {
+  return <button className={`heart ${active ? 'active' : ''} ${large ? 'heart-large' : ''}`} onClick={(event) => { event.preventDefault(); toggle(recipe.id) }} aria-label={`${active ? 'Remove' : 'Save'} ${recipe.name}`} aria-pressed={active}><Heart size={large ? 20 : 18} fill={active ? 'currentColor' : 'none'}/>{large && <span>{active ? 'Saved' : 'Save recipe'}</span>}</button>
+}
+
+function RecipeCard({ recipe, active, toggle }: { recipe: Recipe; active: boolean; toggle: (id: number) => void }) {
+  return <article className="card"><Link to={`/recipe/${recipe.id}`} className="card-link"><div className="card-image"><img src={recipe.image} alt={recipe.name}/><span className="cuisine">{recipe.cuisine}</span><FavoriteButton recipe={recipe} active={active} toggle={toggle}/></div><div className="card-body"><p className="eyebrow">{recipe.tags[0] ?? recipe.mealType[0]}</p><h2>{recipe.name}</h2><div className="meta"><span><Star size={15} fill="currentColor"/> {recipe.rating.toFixed(1)}</span><i/><span><Clock3 size={15}/> {recipe.cookTimeMinutes} min</span></div></div></Link></article>
+}
+
+function Skeletons() { return <div className="grid" aria-label="Loading recipes">{Array.from({ length: 8 }, (_, i) => <div className="card skeleton" key={i}><div className="skeleton-image"/><div className="card-body"><span/><strong/><small/></div></div>)}</div> }
+function ErrorState({ retry }: { retry: () => void }) { return <div className="state"><div className="state-icon">!</div><h2>We lost the recipe card.</h2><p>Check your connection and we’ll try the kitchen again.</p><button className="primary" onClick={retry}>Try again</button></div> }
+
+function Home({ favorites, toggle }: { favorites: Set<number>; toggle: (id: number) => void }) {
+  const [params, setParams] = useSearchParams()
+  const page = Math.max(1, Number(params.get('page')) || 1)
+  const query = params.get('q') ?? ''
+  const tag = params.get('tag') ?? ''
+  const sort = (params.get('sort') as SortKey) || 'rating'
+  const favoritesOnly = params.get('favorites') === 'true'
+  const [draft, setDraft] = useState(query)
+  const recipes = useFetch((signal) => getRecipes({ page, query, tag: query ? '' : tag, sort, signal }), [page, query, tag, sort])
+  const tags = useFetch((signal) => getTags(signal), [])
+  const savedRecipes = useFetch(async (signal) => {
+    const items = await Promise.all([...favorites].map((id) => getRecipe(String(id), signal)))
+    return items.sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : b[sort] - a[sort])
+  }, [[...favorites].join(','), sort])
+  const update = (values: Record<string, string>) => {
+    const next = new URLSearchParams(params)
+    Object.entries(values).forEach(([key, value]) => value ? next.set(key, value) : next.delete(key))
+    setParams(next)
+  }
+  const visible = useMemo(() => favoritesOnly ? (savedRecipes.data ?? []) : recipes.data?.recipes ?? [], [favoritesOnly, recipes.data, savedRecipes.data])
+  const submit = (event: FormEvent) => { event.preventDefault(); update({ q: draft.trim(), page: '', tag: draft.trim() ? '' : tag }) }
+  const totalPages = Math.max(1, Math.ceil((recipes.data?.total ?? 0) / 12))
+
+  return <><Header count={favorites.size}/><main><section className="hero"><div><p className="kicker"><span/> Recipes worth keeping</p><h1>Cook something<br/><em>wonderful.</em></h1><p className="intro">A hand-picked collection for slow Sundays, quick Tuesdays, and every good meal in between.</p></div><div className="hero-note"><ChefHat/><span>Explore <strong>{recipes.data?.total ?? '—'}</strong> kitchen-tested recipes</span></div></section>
+    <section className="explore" aria-labelledby="explore-heading"><div className="section-heading"><div><p className="section-number">01 — THE COLLECTION</p><h2 id="explore-heading">Find your next favorite</h2></div>{favoritesOnly && <button className="clear-saved" onClick={() => update({ favorites: '', page: '' })}><X size={16}/> Show all recipes</button>}</div>
+      <div className="toolbar"><form className="search" onSubmit={submit}><Search size={19}/><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Search by dish or ingredient…" aria-label="Search recipes"/>{draft && <button type="button" onClick={() => { setDraft(''); update({ q: '', page: '' }) }} aria-label="Clear search"><X size={16}/></button>}</form><div className="select-wrap"><SlidersHorizontal size={17}/><select value={tag} onChange={(e) => update({ tag: e.target.value, q: '', page: '' })} aria-label="Filter by tag"><option value="">All categories</option>{tags.data?.map((item) => <option key={item}>{item}</option>)}</select></div><div className="select-wrap"><select value={sort} onChange={(e) => update({ sort: e.target.value, page: '' })} aria-label="Sort recipes"><option value="rating">Top rated</option><option value="name">Name A–Z</option><option value="cookTimeMinutes">Cook time</option></select></div></div>
+      <div className="results-row"><p>{favoritesOnly ? `${visible.length} saved on this page` : query ? `Results for “${query}”` : tag ? `${tag} recipes` : 'All recipes'}</p>{recipes.data && !favoritesOnly && <span>{recipes.data.total} recipes</span>}</div>
+      {(favoritesOnly ? savedRecipes.loading : recipes.loading) ? <Skeletons/> : (favoritesOnly ? savedRecipes.error : recipes.error) ? <ErrorState retry={favoritesOnly ? savedRecipes.retry : recipes.retry}/> : visible.length === 0 ? <div className="state"><div className="state-icon"><Bookmark/></div><h2>{favoritesOnly ? 'Nothing saved here yet.' : 'No recipes found.'}</h2><p>{favoritesOnly ? 'Tap the heart on a recipe and it’ll wait for you here.' : 'Try a different search or clear your filters.'}</p>{(query || tag || favoritesOnly) && <button className="primary" onClick={() => { setDraft(''); setParams({}) }}>Clear filters</button>}</div> : <div className="grid">{visible.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} active={favorites.has(recipe.id)} toggle={toggle}/>)}</div>}
+      {!recipes.loading && !recipes.error && !favoritesOnly && totalPages > 1 && <nav className="pagination" aria-label="Recipe pages"><button disabled={page === 1} onClick={() => update({ page: String(page - 1) })}><ArrowLeft size={17}/> Previous</button><span>Page <strong>{page}</strong> of {totalPages}</span><button disabled={page >= totalPages} onClick={() => update({ page: String(page + 1) })}>Next <ArrowRight size={17}/></button></nav>}
+    </section></main><footer><Brand/><p>Made for curious cooks.</p><span>Recipes via DummyJSON</span></footer></>
+}
+
+function Detail({ favorites, toggle }: { favorites: Set<number>; toggle: (id: number) => void }) {
+  const { id = '' } = useParams(); const navigate = useNavigate()
+  const recipe = useFetch((signal) => getRecipe(id, signal), [id])
+  useEffect(() => { window.scrollTo(0, 0) }, [id])
+  if (recipe.loading) return <><Header count={favorites.size}/><main className="detail-loading"><Skeletons/></main></>
+  if (recipe.error || !recipe.data) return <><Header count={favorites.size}/><main><ErrorState retry={recipe.retry}/></main></>
+  const item = recipe.data
+  return <><Header count={favorites.size}/><main className="detail"><button className="back" onClick={() => navigate(-1)}><ArrowLeft size={17}/> Back to recipes</button><section className="detail-hero"><div className="detail-image"><img src={item.image} alt={item.name}/></div><div className="detail-copy"><p className="kicker"><span/> {item.cuisine} cuisine</p><h1>{item.name}</h1><p className="detail-lede">A beautiful {item.difficulty.toLowerCase()} recipe made for sharing, gathering, and coming back for seconds.</p><div className="detail-actions"><FavoriteButton recipe={item} active={favorites.has(item.id)} toggle={toggle} large/><span><Star size={18} fill="currentColor"/> {item.rating.toFixed(1)} <small>({item.reviewCount} reviews)</small></span></div><div className="facts"><div><Clock3/><span>Prep</span><strong>{item.prepTimeMinutes} min</strong></div><div><ChefHat/><span>Cook</span><strong>{item.cookTimeMinutes} min</strong></div><div><Users/><span>Serves</span><strong>{item.servings}</strong></div><div><UtensilsCrossed/><span>Difficulty</span><strong>{item.difficulty}</strong></div></div></div></section><section className="recipe-content"><div><p className="section-number">02 — WHAT YOU’LL NEED</p><h2>Ingredients</h2><ul className="ingredients">{item.ingredients.map((ingredient) => <li key={ingredient}><span/>{ingredient}</li>)}</ul></div><div><p className="section-number">03 — THE METHOD</p><h2>Instructions</h2><ol className="instructions">{item.instructions.map((instruction, i) => <li key={instruction}><span>{String(i + 1).padStart(2, '0')}</span><p>{instruction}</p></li>)}</ol></div><aside><span>Per serving</span><strong>{item.caloriesPerServing}</strong><p>calories</p><hr/><small>{item.tags.join(' · ')}</small></aside></section></main><footer><Brand/><p>Made for curious cooks.</p><span>Recipes via DummyJSON</span></footer></>
+}
+
+function AppContent() { const { favorites, toggle } = useFavorites(); return <Routes><Route path="/" element={<Home favorites={favorites} toggle={toggle}/>}/><Route path="/recipe/:id" element={<Detail favorites={favorites} toggle={toggle}/>}/></Routes> }
+export default function App() { return <BrowserRouter><AppContent/></BrowserRouter> }
