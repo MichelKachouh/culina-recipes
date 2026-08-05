@@ -16,15 +16,17 @@ export function getRecipes(params: {
   page: number; query: string; tag: string; sort: SortKey; signal?: AbortSignal
 }) {
   const { page, query, tag, sort, signal } = params
-  const base = query
-    ? `${API_URL}/search?q=${encodeURIComponent(query)}`
+  const url = new URL(query
+    ? `${API_URL}/search`
     : tag
       ? `${API_URL}/tag/${encodeURIComponent(tag)}`
-      : API_URL
-  const search = new URLSearchParams({
-    limit: '12', skip: String((page - 1) * 12), sortBy: sort, order: sort === 'name' ? 'asc' : 'desc',
-  })
-  return request<RecipeListResponse>(`${base}?${search}`, signal)
+      : API_URL)
+  if (query) url.searchParams.set('q', query)
+  url.searchParams.set('limit', '12')
+  url.searchParams.set('skip', String((page - 1) * 12))
+  url.searchParams.set('sortBy', sort)
+  url.searchParams.set('order', sort === 'name' ? 'asc' : 'desc')
+  return request<RecipeListResponse>(url.toString(), signal)
 }
 
 export const getTags = (signal?: AbortSignal) => request<string[]>(`${API_URL}/tags`, signal)

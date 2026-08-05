@@ -24,6 +24,8 @@ test('URL state resets sensibly for search and filters', async ({ page }) => {
   await page.getByRole('searchbox', { name: 'Search recipes' }).press('Enter')
   await expect(page).toHaveURL(/q=pizza/)
   await expect(page).not.toHaveURL(/page=/)
+  await expect(page.getByText('No recipes found.')).not.toBeVisible()
+  await expect(page.locator('.card:not(.skeleton)').first()).toBeVisible()
   await page.getByRole('combobox', { name: 'Filter by tag' }).selectOption('Italian')
   await expect(page).toHaveURL(/tag=Italian/)
   await expect(page).not.toHaveURL(/q=/)
