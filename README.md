@@ -2,6 +2,10 @@
 
 Mise is a polished recipe browser built with React, TypeScript, and the free [DummyJSON Recipes API](https://dummyjson.com/docs/recipes). Browse the collection, search, filter by tag, sort, save favorites, and open a full cooking view.
 
+**Live app:** https://mise-recipe-explorer.michelkachouh06.chatgpt.site
+
+**Source:** https://github.com/MichelKachouh/Recipe-Exploxrer
+
 ## Feature and requirement coverage
 
 | Requirement | Implementation | Status |
@@ -18,9 +22,9 @@ Mise is a polished recipe browser built with React, TypeScript, and the free [Du
 | Sorting | Name, rating, and cook-time sorting is sent to DummyJSON and composes with search, tags, and pagination. Sort changes reset pagination. | Complete |
 | Favorites | Card and detail hearts persist IDs in `localStorage`; the Saved view retrieves all saved recipes and supports sorting. | Complete |
 | URL state (stretch) | Search, tag, sort, page, and favorites-only mode are represented in the query string and survive refresh/back/forward navigation. | Complete |
-| Light/dark theme (stretch) | Not included; visual polish of the primary editorial theme took priority. | Not implemented |
-| Component tests (stretch) | Not included within the sprint; recommended next work is documented below. | Not implemented |
-| Deployment (stretch) | Source is published on GitHub; no live hosting target is configured. | Not implemented |
+| Light/dark theme (stretch) | Starts from the operating-system preference, provides an accessible toggle, and persists the user’s explicit choice. Both palettes pass the automated accessibility audit. | Complete |
+| Component tests (stretch) | Seven focused tests cover URL transitions, cancellation, favorites, malformed storage, and theme precedence. | Complete |
+| Deployment (stretch) | The production build is deployed with a Worker-based SPA fallback for direct detail-route navigation. | Complete |
 
 ### Interaction rules
 
@@ -29,6 +33,8 @@ Mise is a polished recipe browser built with React, TypeScript, and the free [Du
 - Name sorts ascending; rating and cook time sort descending.
 - Favorite IDs are device-local. The Saved view fetches each stored ID so saved recipes from different collection pages appear together.
 - Request cleanup uses `AbortController`. In React development mode, Strict Mode intentionally starts and cancels an initial request before repeating it; the production build does not perform that development-only cycle.
+- Successful API responses are cached in memory for the session. Card hover and keyboard focus prefetch the corresponding detail payload.
+- Theme selection defaults to `prefers-color-scheme`, then persists an explicit selection under `mise-theme`.
 
 ## Run locally
 
@@ -41,6 +47,8 @@ npm run dev
 
 Use `npm run build` for a production build and `npm run lint` for static checks.
 
+Run `npm test` for the focused Vitest suite. Install Playwright Chromium once with `npx playwright install chromium`, then use `npm run test:e2e` for the desktop/mobile accessibility and network suite.
+
 ## Design direction
 
 Mise is styled like a contemporary independent food journal: warm cream paper, deep herb green, small terracotta accents, editorial serif headlines, and generous photography. The circular kitchen note and numbered section labels create a magazine-like rhythm. Cards use quiet elevation and image movement, while controls stay compact and tactile. The layout shifts from a three-column collection to a single, comfortably thumb-sized mobile feed. Loading screens retain that rhythm with shaped skeleton cards instead of a spinner.
@@ -51,8 +59,10 @@ Mise is styled like a contemporary independent food journal: warm cream paper, d
 - **URL-backed collection state.** Search, tag, sort, page, and the favorites view live in query parameters, so refresh and browser back/forward preserve context.
 - **Small dependency surface.** React Router handles navigation and URL state; Lucide supplies consistent accessible visual symbols. Data fetching and local persistence remain small typed hooks rather than adding a server-state library for this app's modest needs.
 - **Server-side composition.** Search/tag endpoints receive pagination and sorting parameters. Search takes precedence over tag because DummyJSON does not expose a combined search-and-tag endpoint; the UI clears the inactive constraint to make that limitation explicit.
-- **Favorites are device-local.** IDs are stored in `localStorage`, as requested. The saved view fetches each saved item so favorites from any page appear together. For a very large collection, I would add a backend endpoint or cache rather than fan out requests.
-- **Typography.** Google Fonts are loaded at runtime, with serif and system sans-serif fallbacks. Self-hosting the font files would remove that extra network dependency in a production product.
+- **Favorites are device-local and offline-friendly.** IDs and complete recipe records are stored in `localStorage`. The saved view uses those cached records when the API is unreachable and hydrates legacy ID-only favorites when online. For cross-device sync, I would move this state behind a user account and backend.
+- **Typography.** DM Sans and DM Serif Display are bundled from Fontsource. No live Google Fonts request is required, improving privacy, reliability, and offline presentation.
+- **Caching and prefetch.** Successful payloads use a small in-memory URL cache. Recipe cards prefetch their detail payload on pointer hover or keyboard focus without adding a larger server-state dependency.
+- **Theme.** Light and dark palettes share semantic color tokens. System preference provides the initial value, an explicit choice persists locally, and both modes were checked with axe-core at desktop and phone widths.
 
 All API payloads, component props, and sort options are explicitly typed. Fetches use abort signals to prevent stale updates, and every data surface has skeleton loading, retryable error, and empty states. Controls are native keyboard-accessible elements with visible focus treatment; motion is reduced when the user requests it.
 
@@ -63,6 +73,8 @@ The app intentionally stays small and direct:
 - `src/api.ts` owns the DummyJSON base URL, typed request helper, and list/detail/tag request composition.
 - `src/types.ts` describes recipe payloads and supported sort keys.
 - `src/hooks.ts` contains abortable request state and persistent favorite behavior.
+- `src/preferences.ts` owns favorite recipe persistence and system-aware theme selection.
+- `src/urlState.ts` owns deterministic collection query-string transitions.
 - `src/App.tsx` contains routing and the product components: header, cards, collection controls, UI states, list view, and detail view.
 - `src/App.css` defines the product-specific visual system and responsive layouts; `src/index.css` provides global defaults and focus behavior.
 
@@ -90,7 +102,7 @@ Non-successful HTTP responses are converted into errors instead of being treated
 - The layout targets desktop, tablet (`900px`), and phone (`620px`) widths.
 - `prefers-reduced-motion` reduces animation and transition durations.
 
-One semantic improvement for a subsequent pass would be moving the card favorite button outside the card link in the DOM. It currently remains keyboard-reachable and prevents navigation when activated, but avoiding nested interactive elements would produce cleaner markup for assistive technology.
+Card favorite buttons and card navigation links are separate interactive elements, avoiding nested controls and producing clearer semantics for assistive technology.
 
 ## Loading, failure, and empty-state behavior
 
@@ -100,39 +112,45 @@ One semantic improvement for a subsequent pass would be moving the card favorite
 - An empty Saved view explains how to add the first favorite.
 - Navigating or changing controls aborts stale in-flight requests so an older response cannot replace newer state.
 
-The error path is implemented and build-checked. Before a production launch, the recommended acceptance pass is to disable the browser network while a request is in flight, confirm the retry state, restore the connection, and activate **Try again**. Browser automation was unavailable during the final repository audit, so this manual scenario is documented rather than overstated as completed.
+The error path is exercised end to end: browser tests abort API traffic, verify the alert and retry action, restore traffic, and confirm recovery. A separate throttled-response test confirms the skeleton remains visible while data is delayed.
 
 ## Verification performed
 
 - `npm run build` passes TypeScript compilation and Vite's production bundle.
 - `npm run lint` passes with no reported issues.
+- `npm test` passes 7 focused tests covering URL state, request cancellation, favorite/offline persistence, malformed storage recovery, and theme precedence.
+- `npm run test:e2e` passes 12 Playwright checks across desktop Chromium and a Pixel 5 viewport.
+- axe-core reports no detectable violations for either light or dark collection views at both tested viewport sizes.
+- Adverse-network checks cover an aborted request with successful retry, a delayed response with visible skeletons, and cached favorites while recipe requests are unavailable.
 - Direct DummyJSON probes confirmed a 12-item page at `skip=12`, pizza search results, and Italian-tag results composed with ascending name sorting.
 - Source inspection confirmed no `any`, responsive breakpoints, descriptive image text, focus styling, local persistence, and all loading/error/empty render paths.
 - The Git working tree was clean and the local `main` branch matched GitHub after publication.
 
-### Recommended final manual acceptance pass
+### Manual acceptance checklist
 
 1. Check the collection at desktop and approximately 375px phone width.
 2. Move between pages, then search and confirm the page returns to one.
 3. Select a tag, change each sorting option, and use browser back/forward.
 4. Open a recipe and confirm every required detail field.
 5. Save from both a card and the detail page, refresh, and inspect the Saved view.
-6. Disable the network during a fresh request, restore it, and use **Try again**.
+6. Disable the network during a fresh request, restore it, and use **Try again** (also automated in Playwright).
 7. Tab through the header, controls, cards, favorites, pagination, and detail actions.
 
 ## What I would build next
 
-- Add focused tests for URL-state transitions, request cancellation, and favorite persistence.
-- Cache requests and prefetch detail pages on card intent.
-- Add a system-aware light/dark theme after validating a true dark editorial palette.
-- Self-host fonts and add an offline-friendly saved-recipe cache.
-- Run a screen-reader pass and automated end-to-end tests against throttled and failed networks.
+- Add account-based cross-device favorite synchronization.
+- Add ingredient-based meal planning and a consolidated shopping list.
+- Add internationalized recipe copy and right-to-left layout coverage.
+- Add image optimization and responsive source sets for slower mobile connections.
 
 ## Tools used
 
 - Vite, React, and TypeScript for the application foundation.
 - React Router for dedicated recipe routes and query-string state.
 - Lucide React for the icon system.
+- Fontsource for self-hosted DM Sans and DM Serif Display files.
+- Vitest and Testing Library for focused state and lifecycle coverage.
+- Playwright and axe-core for desktop/mobile interaction, accessibility, and adverse-network checks.
 - DummyJSON for recipe data and photography.
 - OpenAI Codex was used as an implementation partner for project scaffolding, architecture, UI styling, error-state design, documentation, and build/lint verification. The generated work was checked through TypeScript compilation and the project's linter.
 
@@ -143,4 +161,6 @@ The error path is implemented and build-checked. Before a production launch, the
 | `npm run dev` | Start the local development server |
 | `npm run build` | Type-check and create a production bundle |
 | `npm run lint` | Run Oxlint |
+| `npm test` | Run focused unit/component tests |
+| `npm run test:e2e` | Run desktop/mobile accessibility and network acceptance tests |
 | `npm run preview` | Preview the production bundle locally |
