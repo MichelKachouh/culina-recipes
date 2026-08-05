@@ -2,8 +2,6 @@
 
 Mise is a polished recipe browser built with React, TypeScript, and the free [DummyJSON Recipes API](https://dummyjson.com/docs/recipes). Browse the collection, search, filter by tag, sort, save favorites, and open a full cooking view.
 
-**Live app:** https://mise-recipe-explorer.michelkachouh06.chatgpt.site
-
 **Source:** https://github.com/MichelKachouh/Recipe-Exploxrer
 
 ## Feature and requirement coverage
@@ -24,7 +22,7 @@ Mise is a polished recipe browser built with React, TypeScript, and the free [Du
 | URL state (stretch) | Search, tag, sort, page, and favorites-only mode are represented in the query string and survive refresh/back/forward navigation. | Complete |
 | Light/dark theme (stretch) | Starts from the operating-system preference, provides an accessible toggle, and persists the user’s explicit choice. Both palettes pass the automated accessibility audit. | Complete |
 | Component tests (stretch) | Seven focused tests cover URL transitions, cancellation, favorites, malformed storage, and theme precedence. | Complete |
-| Deployment (stretch) | The production build is deployed with a Worker-based SPA fallback for direct detail-route navigation. | Complete |
+| Deployment (stretch) | GitHub Actions builds, tests, and publishes the app to GitHub Pages with a single-page application fallback. | Complete |
 
 ### Interaction rules
 
