@@ -1,7 +1,7 @@
 :root { --ink:#20362c; --green:#244a3a; --sage:#dce5d7; --cream:#f6f2e9; --paper:#fffdf8; --card:#faf8f2; --toolbar:#f1eee5; --muted:#52645a; --orange:#a94d2b; --line:rgba(32,54,44,.15); --serif:'DM Serif Display',serif; color-scheme:light; }
 [data-theme='dark'] { --ink:#e8e5d9; --green:#315b47; --sage:#29372f; --cream:#121814; --paper:#1b241f; --card:#222d27; --toolbar:#151d19; --muted:#b4c1b9; --orange:#f2a075; --line:rgba(232,229,217,.14); color-scheme:dark; }
 header { height:82px; display:flex; align-items:center; justify-content:space-between; max-width:1240px; padding:0 24px; margin:auto; border-bottom:1px solid var(--line); }
-.brand { display:inline-flex; align-items:center; gap:11px; color:var(--ink); text-decoration:none; font-weight:700; letter-spacing:.22em; font-size:18px; }
+.brand { display:inline-flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font-weight:700; letter-spacing:.12em; font-size:14px; }
 .brand-mark { width:37px; height:37px; border-radius:50%; display:grid; place-items:center; color:var(--cream); background:var(--green); }
 .header-actions{display:flex;align-items:center;gap:4px}.theme-toggle{width:39px;height:39px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--ink);transition:.2s}.theme-toggle:hover,.saved-link:hover{background:var(--toolbar)}
 .saved-link { display:flex; align-items:center; gap:8px; color:var(--ink); font-weight:600; text-decoration:none; padding:9px 13px; border-radius:999px; transition:.2s; }

@@ -1,18 +1,19 @@
 import type { Recipe } from './types'
 
-const FAVORITES_KEY = 'mise-favorites'
-const RECIPES_KEY = 'mise-saved-recipes'
-const THEME_KEY = 'mise-theme'
+const FAVORITES_KEY = 'recipe-explorer-favorites'
+const RECIPES_KEY = 'recipe-explorer-saved-recipes'
+const THEME_KEY = 'recipe-explorer-theme'
+const readPreference = (storage: Pick<Storage, 'getItem'>, key: string, legacyKey: string) => storage.getItem(key) ?? storage.getItem(legacyKey)
 
 export type Theme = 'light' | 'dark'
 
 export function readFavoriteIds(storage: Pick<Storage, 'getItem'> = localStorage): number[] {
-  try { return JSON.parse(storage.getItem(FAVORITES_KEY) ?? '[]') as number[] }
+  try { return JSON.parse(readPreference(storage, FAVORITES_KEY, 'mise-favorites') ?? '[]') as number[] }
   catch { return [] }
 }
 
 export function readSavedRecipes(storage: Pick<Storage, 'getItem'> = localStorage): Recipe[] {
-  try { return JSON.parse(storage.getItem(RECIPES_KEY) ?? '[]') as Recipe[] }
+  try { return JSON.parse(readPreference(storage, RECIPES_KEY, 'mise-saved-recipes') ?? '[]') as Recipe[] }
   catch { return [] }
 }
 
@@ -27,7 +28,7 @@ export function toggleStoredFavorite(recipe: Recipe, storage: Pick<Storage, 'get
 }
 
 export function getInitialTheme(storage: Pick<Storage, 'getItem'> = localStorage, prefersDark = matchMedia('(prefers-color-scheme: dark)').matches): Theme {
-  const stored = storage.getItem(THEME_KEY)
+  const stored = readPreference(storage, THEME_KEY, 'mise-theme')
   return stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light'
 }
 

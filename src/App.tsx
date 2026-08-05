@@ -11,7 +11,7 @@ type FavoriteHandler = (recipe: Recipe) => void
 type ThemeProps = { theme: 'light' | 'dark'; toggleTheme: () => void }
 
 function Brand() {
-  return <Link className="brand" to="/" aria-label="Mise recipe collection home"><span className="brand-mark"><UtensilsCrossed size={18}/></span><span>MISE</span></Link>
+  return <Link className="brand" to="/" aria-label="Recipe Explorer home"><span className="brand-mark"><UtensilsCrossed size={18}/></span><span>RECIPE EXPLORER</span></Link>
 }
 
 function Header({ count, theme, toggleTheme }: { count: number } & ThemeProps) {

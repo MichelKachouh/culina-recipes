@@ -13,7 +13,7 @@ describe('favorite persistence', () => {
   })
 
   it('recovers from malformed local storage', () => {
-    localStorage.setItem('mise-favorites', '{broken')
+    localStorage.setItem('recipe-explorer-favorites', '{broken')
     expect(readFavoriteIds()).toEqual([])
   })
 })
@@ -21,7 +21,7 @@ describe('favorite persistence', () => {
 describe('theme preference', () => {
   it('uses system dark mode by default and lets stored choice win', () => {
     expect(getInitialTheme(localStorage, true)).toBe('dark')
-    localStorage.setItem('mise-theme', 'light')
+    localStorage.setItem('recipe-explorer-theme', 'light')
     expect(getInitialTheme(localStorage, true)).toBe('light')
   })
 })

@@ -1,6 +1,6 @@
-# Mise
+# Recipe Explorer
 
-Mise is a polished recipe browser built with React, TypeScript, and the free [DummyJSON Recipes API](https://dummyjson.com/docs/recipes). Browse the collection, search, filter by tag, sort, save favorites, and open a full cooking view.
+Recipe Explorer is a polished recipe browser built with React, TypeScript, and the free [DummyJSON Recipes API](https://dummyjson.com/docs/recipes). Browse the collection, search, filter by tag, sort, save favorites, and open a full cooking view.
 
 **Live app:** https://michelkachouh.github.io/Recipe-Explorer/
 
@@ -34,7 +34,7 @@ Mise is a polished recipe browser built with React, TypeScript, and the free [Du
 - Favorite IDs are device-local. The Saved view fetches each stored ID so saved recipes from different collection pages appear together.
 - Request cleanup uses `AbortController`. In React development mode, Strict Mode intentionally starts and cancels an initial request before repeating it; the production build does not perform that development-only cycle.
 - Successful API responses are cached in memory for the session. Card hover and keyboard focus prefetch the corresponding detail payload.
-- Theme selection defaults to `prefers-color-scheme`, then persists an explicit selection under `mise-theme`.
+- Theme selection defaults to `prefers-color-scheme`, then persists an explicit selection under `recipe-explorer-theme`.
 
 ## Run locally
 
@@ -51,7 +51,7 @@ Run `npm test` for the focused Vitest suite. Install Playwright Chromium once wi
 
 ## Design direction
 
-Mise is styled like a contemporary independent food journal: warm cream paper, deep herb green, small terracotta accents, editorial serif headlines, and generous photography. The circular kitchen note and numbered section labels create a magazine-like rhythm. Cards use quiet elevation and image movement, while controls stay compact and tactile. The layout shifts from a three-column collection to a single, comfortably thumb-sized mobile feed. Loading screens retain that rhythm with shaped skeleton cards instead of a spinner.
+Recipe Explorer is styled like a contemporary independent food journal: warm cream paper, deep herb green, small terracotta accents, editorial serif headlines, and generous photography. The circular kitchen note and numbered section labels create a magazine-like rhythm. Cards use quiet elevation and image movement, while controls stay compact and tactile. The layout shifts from a three-column collection to a single, comfortably thumb-sized mobile feed. Loading screens retain that rhythm with shaped skeleton cards instead of a spinner.
 
 ## Key decisions and trade-offs
 
