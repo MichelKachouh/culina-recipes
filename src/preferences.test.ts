@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+import { getInitialTheme, readFavoriteIds, readSavedRecipes, toggleStoredFavorite } from './preferences'
+import { recipeFixture } from './test/fixtures'
+
+describe('favorite persistence', () => {
+  it('stores both the id and full recipe for offline saved browsing', () => {
+    toggleStoredFavorite(recipeFixture)
+    expect(readFavoriteIds()).toEqual([11])
+    expect(readSavedRecipes()).toEqual([recipeFixture])
+    toggleStoredFavorite(recipeFixture)
+    expect(readFavoriteIds()).toEqual([])
+    expect(readSavedRecipes()).toEqual([])
+  })
+
+  it('recovers from malformed local storage', () => {
+    localStorage.setItem('mise-favorites', '{broken')
+    expect(readFavoriteIds()).toEqual([])
+  })
+})
+
+describe('theme preference', () => {
+  it('uses system dark mode by default and lets stored choice win', () => {
+    expect(getInitialTheme(localStorage, true)).toBe('dark')
+    localStorage.setItem('mise-theme', 'light')
+    expect(getInitialTheme(localStorage, true)).toBe('light')
+  })
+})
