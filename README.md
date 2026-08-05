@@ -23,7 +23,7 @@ Recipe Explorer is a polished recipe browser built with React, TypeScript, and t
 | Favorites | Card and detail hearts persist IDs in `localStorage`; the Saved view retrieves all saved recipes and supports sorting. | Complete |
 | URL state (stretch) | Search, tag, sort, page, and favorites-only mode are represented in the query string and survive refresh/back/forward navigation. | Complete |
 | Light/dark theme (stretch) | Starts from the operating-system preference, provides an accessible toggle, and persists the user’s explicit choice. Both palettes pass the automated accessibility audit. | Complete |
-| Component tests (stretch) | Seven focused tests cover URL transitions, cancellation, favorites, malformed storage, and theme precedence. | Complete |
+| Component tests (stretch) | Eight focused tests cover URL transitions, API composition, cancellation, favorites, malformed storage, and theme precedence. | Complete |
 | Deployment (stretch) | GitHub Actions builds, tests, and publishes the app to GitHub Pages with a single-page application fallback. | Complete |
 
 ### Interaction rules
@@ -118,8 +118,8 @@ The error path is exercised end to end: browser tests abort API traffic, verify 
 
 - `npm run build` passes TypeScript compilation and Vite's production bundle.
 - `npm run lint` passes with no reported issues.
-- `npm test` passes 7 focused tests covering URL state, request cancellation, favorite/offline persistence, malformed storage recovery, and theme precedence.
-- `npm run test:e2e` passes 12 Playwright checks across desktop Chromium and a Pixel 5 viewport.
+- `npm test` passes 8 focused tests covering URL state, API composition, request cancellation, favorite/offline persistence, malformed storage recovery, and theme precedence.
+- `npm run test:e2e` passes 16 deterministic Playwright checks across desktop Chromium and a Pixel 5 viewport. Normal API responses are intercepted with representative DummyJSON-shaped fixtures so the suite is reliable even when the free API is unavailable; separate tests still exercise disconnected and throttled networks.
 - axe-core reports no detectable violations for either light or dark collection views at both tested viewport sizes.
 - Adverse-network checks cover an aborted request with successful retry, a delayed response with visible skeletons, and cached favorites while recipe requests are unavailable.
 - Direct DummyJSON probes confirmed a 12-item page at `skip=12`, pizza search results, and Italian-tag results composed with ascending name sorting.

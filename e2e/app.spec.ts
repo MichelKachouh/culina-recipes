@@ -1,5 +1,39 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
+
+const recipes = [
+  {
+    id: 1, name: 'Italian Margherita Pizza', ingredients: ['Pizza dough', 'Tomatoes', 'Mozzarella'],
+    instructions: ['Stretch the dough.', 'Add the toppings.', 'Bake until crisp.'], prepTimeMinutes: 20,
+    cookTimeMinutes: 15, servings: 4, difficulty: 'Easy', cuisine: 'Italian', caloriesPerServing: 420,
+    tags: ['Italian', 'Pizza'], image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>',
+    rating: 4.9, reviewCount: 215, mealType: ['Dinner'],
+  },
+  {
+    id: 2, name: 'Thai Green Curry', ingredients: ['Coconut milk', 'Vegetables'],
+    instructions: ['Simmer the curry.'], prepTimeMinutes: 10, cookTimeMinutes: 25, servings: 3,
+    difficulty: 'Medium', cuisine: 'Thai', caloriesPerServing: 360, tags: ['Asian'],
+    image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>', rating: 4.7,
+    reviewCount: 88, mealType: ['Dinner'],
+  },
+]
+
+async function fulfillApi(route: Route) {
+  const url = new URL(route.request().url())
+  if (url.pathname.endsWith('/tags')) return route.fulfill({ json: ['Italian', 'Asian', 'Pizza'] })
+  const detailId = url.pathname.match(/\/recipes\/(\d+)$/)?.[1]
+  if (detailId) return route.fulfill({ json: recipes.find((recipe) => recipe.id === Number(detailId)) ?? recipes[0] })
+  const selected = url.pathname.includes('/search')
+    ? recipes.filter((recipe) => recipe.name.toLowerCase().includes(url.searchParams.get('q')?.toLowerCase() ?? ''))
+    : url.pathname.includes('/tag/Italian') ? recipes.filter((recipe) => recipe.tags.includes('Italian')) : recipes
+  return route.fulfill({ json: { recipes: selected, total: url.pathname === '/recipes' ? 24 : selected.length, skip: Number(url.searchParams.get('skip') ?? 0), limit: 12 } })
+}
+
+async function mockApi(page: Page) {
+  await page.route('https://dummyjson.com/recipes**', fulfillApi)
+}
+
+test.beforeEach(async ({ page }) => { await mockApi(page) })
 
 test('collection remains accessible and usable at each viewport', async ({ page }) => {
   await page.goto('/')
@@ -9,7 +43,7 @@ test('collection remains accessible and usable at each viewport', async ({ page 
   expect(results.violations).toEqual([])
 })
 
-test('dark editorial theme has no detectable accessibility violations', async ({ page }) => {
+test('dark editorial theme and open filter have no detectable accessibility violations', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.card:not(.skeleton)').first()).toBeVisible()
   await page.getByRole('button', { name: 'Switch to dark theme' }).click()
@@ -20,44 +54,70 @@ test('dark editorial theme has no detectable accessibility violations', async ({
   expect(results.violations).toEqual([])
 })
 
-test('URL state resets sensibly for search and filters', async ({ page }) => {
+test('search and filter reset URL state sensibly', async ({ page }) => {
   await page.goto('/?page=2&sort=name')
   await page.getByRole('searchbox', { name: 'Search recipes' }).fill('pizza')
   await page.getByRole('searchbox', { name: 'Search recipes' }).press('Enter')
   await expect(page).toHaveURL(/q=pizza/)
   await expect(page).not.toHaveURL(/page=/)
-  await expect(page.getByText('No recipes found.')).not.toBeVisible()
-  await expect(page.locator('.card:not(.skeleton)').first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Italian Margherita Pizza' })).toBeVisible()
   await page.getByRole('button', { name: 'Filter by tag' }).click()
   await page.getByRole('option', { name: 'Italian', exact: true }).click()
   await expect(page).toHaveURL(/tag=Italian/)
   await expect(page).not.toHaveURL(/q=/)
 })
 
+test('pagination and sorting compose in the URL', async ({ page }) => {
+  await page.goto('/?tag=Italian')
+  await page.getByRole('combobox', { name: 'Sort recipes' }).selectOption('cookTimeMinutes')
+  await expect(page).toHaveURL(/tag=Italian/)
+  await expect(page).toHaveURL(/sort=cookTimeMinutes/)
+  await page.goto('/?sort=name')
+  await page.getByRole('button', { name: /Next/ }).click()
+  await expect(page).toHaveURL(/page=2/)
+  await expect(page).toHaveURL(/sort=name/)
+})
+
+test('detail route presents all required recipe information', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'View Italian Margherita Pizza' }).click()
+  await expect(page).toHaveURL(/recipe\/1/)
+  await expect(page.getByRole('heading', { name: 'Italian Margherita Pizza', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ingredients' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Instructions' })).toBeVisible()
+  await expect(page.getByText('420')).toBeVisible()
+  await expect(page.getByText('Difficulty')).toBeVisible()
+  await expect(page.getByText('Prep')).toBeVisible()
+  await expect(page.getByText('Cook', { exact: true })).toBeVisible()
+})
+
 test('favorites survive refresh and remain available when recipe requests fail', async ({ page }) => {
   await page.goto('/')
-  const firstHeart = page.locator('.card:not(.skeleton)').first().getByRole('button')
-  await firstHeart.click()
+  await page.locator('.card:not(.skeleton)').first().getByRole('button').click()
   await page.reload()
   await page.getByRole('link', { name: /Saved/ }).click()
-  await page.route('https://dummyjson.com/recipes/**', (route) => route.abort('internetdisconnected'))
+  await page.unrouteAll()
+  await page.route('https://dummyjson.com/recipes**', (route) => route.abort('internetdisconnected'))
   await page.reload()
-  await expect(page.locator('.card:not(.skeleton)').first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Italian Margherita Pizza' })).toBeVisible()
 })
 
 test('shows a retryable error after a failed request and recovers', async ({ page }) => {
-  await page.route('https://dummyjson.com/recipes**', (route) => route.abort('internetdisconnected'))
+  await page.unrouteAll()
+  let disconnected = true
+  await page.route('https://dummyjson.com/recipes**', (route) => disconnected ? route.abort('internetdisconnected') : fulfillApi(route))
   await page.goto('/?q=network-failure')
   await expect(page.getByRole('alert')).toContainText('Check your connection')
-  await page.unroute('https://dummyjson.com/recipes**')
+  disconnected = false
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByText('No recipes found.')).toBeVisible()
 })
 
 test('skeleton remains visible on a throttled response', async ({ page }) => {
-  await page.route('https://dummyjson.com/recipes?**', async (route) => {
+  await page.unrouteAll()
+  await page.route('https://dummyjson.com/recipes**', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 900))
-    await route.continue()
+    await fulfillApi(route)
   })
   await page.goto('/')
   await expect(page.locator('.skeleton').first()).toBeVisible()
