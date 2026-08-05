@@ -8,7 +8,7 @@ Recipe Explorer turns a public recipe catalogue into a calm, personal cooking co
 
 ## Product highlights
 
-- Search, category filters, sorting, and pagination compose through shareable URL state.
+- Search, category and minimum-rating filters, sorting, and pagination compose through shareable URL state.
 - Saved recipes persist locally and remain available during network interruptions.
 - Every data surface includes purpose-built loading, empty, and retryable error states.
 - Responsive layouts are designed for desktop, tablet, and one-handed mobile use.
@@ -83,7 +83,7 @@ The project deliberately keeps its dependency surface small. URL state makes col
 ## Interaction model
 
 - Search and category filtering are mutually exclusive because the upstream API exposes separate endpoints. Choosing one clears the other.
-- Search, category, and sort changes reset pagination to page one.
+- Search, category, rating, and sort changes reset pagination to page one.
 - Browser back and forward restore collection state from the URL.
 - Name sorts ascending; rating and cook time sort descending.
 - Saved records are stored locally and hydrated from the API when needed.

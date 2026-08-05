@@ -13,20 +13,25 @@ async function request<T>(url: string, signal?: AbortSignal): Promise<T> {
 }
 
 export function getRecipes(params: {
-  page: number; query: string; tag: string; sort: SortKey; signal?: AbortSignal
+  page: number; query: string; tag: string; sort: SortKey; minRating?: number; signal?: AbortSignal
 }) {
-  const { page, query, tag, sort, signal } = params
+  const { page, query, tag, sort, minRating = 0, signal } = params
   const url = new URL(query
     ? `${API_URL}/search`
     : tag
       ? `${API_URL}/tag/${encodeURIComponent(tag)}`
       : API_URL)
   if (query) url.searchParams.set('q', query)
-  url.searchParams.set('limit', '12')
-  url.searchParams.set('skip', String((page - 1) * 12))
+  url.searchParams.set('limit', minRating ? '0' : '12')
+  url.searchParams.set('skip', minRating ? '0' : String((page - 1) * 12))
   url.searchParams.set('sortBy', sort)
   url.searchParams.set('order', sort === 'name' ? 'asc' : 'desc')
-  return request<RecipeListResponse>(url.toString(), signal)
+  return request<RecipeListResponse>(url.toString(), signal).then((response) => {
+    if (!minRating) return response
+    const matching = response.recipes.filter((recipe) => recipe.rating >= minRating)
+    const start = (page - 1) * 12
+    return { recipes: matching.slice(start, start + 12), total: matching.length, skip: start, limit: 12 }
+  })
 }
 
 export const getTags = (signal?: AbortSignal) => request<string[]>(`${API_URL}/tags`, signal)

@@ -79,6 +79,8 @@ The existing React/TypeScript architecture was preserved. The work focused on pr
 - [x] Category selection clears search and resets page
 - [x] Rating, name, and cook-time sorting compose with collection state
 - [x] Active category can be removed without clearing unrelated state
+- [x] Minimum-rating choices (Any, 4.0+, 4.5+, and 4.8+) filter the full matching dataset before pagination
+- [x] Active rating is visible in the URL and as a removable filter chip
 
 ### Pagination
 
