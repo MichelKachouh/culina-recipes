@@ -14,7 +14,7 @@ const recipes = [
     instructions: ['Simmer the curry.'], prepTimeMinutes: 10, cookTimeMinutes: 25, servings: 3,
     difficulty: 'Medium', cuisine: 'Thai', caloriesPerServing: 360, tags: ['Asian'],
     image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>', rating: 4.7,
-    reviewCount: 88, mealType: ['Dinner'],
+    reviewCount: 88, mealType: ['Lunch'],
   },
 ]
 
@@ -80,16 +80,16 @@ test('search and filter reset URL state sensibly', async ({ page }) => {
   await expect(page).not.toHaveURL(/page=/)
   await expect(page.getByRole('heading', { name: 'Italian Margherita Pizza' })).toBeVisible()
   await page.getByRole('button', { name: 'Filter by categories' }).click()
-  await page.getByRole('option', { name: 'Italian', exact: true }).click()
-  await expect(page).toHaveURL(/tags=Italian/)
+  await page.getByRole('option', { name: 'Dinner', exact: true }).click()
+  await expect(page).toHaveURL(/tags=Dinner/)
   await expect(page).toHaveURL(/q=pizza/)
 })
 
 test('pagination and sorting compose in the URL', async ({ page }) => {
-  await page.goto('/?tags=Italian')
+  await page.goto('/?tags=Dinner')
   await page.getByRole('button', { name: 'Sort recipes' }).click()
   await page.getByRole('option', { name: 'Cook time' }).click()
-  await expect(page).toHaveURL(/tags=Italian/)
+  await expect(page).toHaveURL(/tags=Dinner/)
   await expect(page).toHaveURL(/sort=cookTimeMinutes/)
   await page.goto('/?sort=name')
   await page.getByRole('button', { name: /Next/ }).click()
@@ -100,14 +100,14 @@ test('pagination and sorting compose in the URL', async ({ page }) => {
 test('multiple categories and rating can be composed and cleared together', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Filter by categories' }).click()
-  await page.getByRole('option', { name: 'Italian', exact: true }).click()
-  await page.getByRole('option', { name: 'Asian', exact: true }).click()
+  await page.getByRole('option', { name: 'Dinner', exact: true }).click()
+  await page.getByRole('option', { name: 'Lunch', exact: true }).click()
   await page.getByRole('button', { name: 'Show recipes' }).click()
   await page.getByRole('button', { name: 'Minimum rating' }).click()
   await page.getByRole('option', { name: '4.8 and up' }).click()
-  await expect(page).toHaveURL(/tags=Italian%2CAsian/)
+  await expect(page).toHaveURL(/tags=Dinner%2CLunch/)
   await expect(page).toHaveURL(/rating=4.8/)
-  await expect(page.getByText('Italian', { exact: true }).last()).toBeVisible()
+  await expect(page.getByText('Dinner', { exact: true }).last()).toBeVisible()
   await page.getByRole('button', { name: 'Clear all filters' }).click()
   await expect(page).toHaveURL('/')
 })

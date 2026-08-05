@@ -8,7 +8,7 @@ Recipe Explorer turns a public recipe catalogue into a calm, personal cooking co
 
 ## Product highlights
 
-- Search, multiple category choices, minimum-rating filters, sorting, and pagination compose through shareable URL state.
+- Search, multiple meal-category choices, minimum-rating filters, sorting, and pagination compose through shareable URL state.
 - Saved recipes persist locally and remain available during network interruptions.
 - Every data surface includes purpose-built loading, empty, and retryable error states.
 - Responsive layouts are designed for desktop, tablet, and one-handed mobile use.

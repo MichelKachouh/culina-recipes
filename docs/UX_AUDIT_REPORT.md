@@ -72,7 +72,7 @@ The existing React/TypeScript architecture was preserved. The work focused on pr
 
 ### Categories and sorting
 
-- [x] Categories load from the API and support multiple simultaneous selections
+- [x] Categories are derived from the recipes' `mealType` field and support multiple simultaneous selections
 - [x] Menu opens with correct expanded state
 - [x] Selected category is visually and semantically exposed
 - [x] Menu closes on selection, outside click, and Escape

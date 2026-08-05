@@ -30,12 +30,12 @@ describe('recipe request composition', () => {
 
   it('combines multiple category choices with rating filtering', async () => {
     const recipes = [
-      { id: 1, rating: 4.9, tags: ['Italian'] },
-      { id: 2, rating: 4.8, tags: ['Asian'] },
-      { id: 3, rating: 4.9, tags: ['Dessert'] },
+      { id: 1, rating: 4.9, mealType: ['Dinner'] },
+      { id: 2, rating: 4.8, mealType: ['Lunch'] },
+      { id: 3, rating: 4.9, mealType: ['Dessert'] },
     ]
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ recipes, total: 3, skip: 0, limit: 0 }) }))
-    const result = await getRecipes({ page: 1, query: '', tags: ['Italian', 'Asian'], sort: 'rating', minRating: 4.8 })
+    const result = await getRecipes({ page: 1, query: '', tags: ['Dinner', 'Lunch'], sort: 'rating', minRating: 4.8 })
     expect(result.recipes.map((recipe) => recipe.id)).toEqual([1, 2])
   })
 })

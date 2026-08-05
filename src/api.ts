@@ -27,13 +27,16 @@ export function getRecipes(params: {
   url.searchParams.set('order', sort === 'name' ? 'asc' : 'desc')
   return request<RecipeListResponse>(url.toString(), signal).then((response) => {
     if (!clientFiltered) return response
-    const matching = response.recipes.filter((recipe) => recipe.rating >= minRating && (!tags.length || tags.some((tag) => recipe.tags.includes(tag))))
+    const matching = response.recipes.filter((recipe) => recipe.rating >= minRating && (!tags.length || tags.some((tag) => recipe.mealType.includes(tag))))
     const start = (page - 1) * 12
     return { recipes: matching.slice(start, start + 12), total: matching.length, skip: start, limit: 12 }
   })
 }
 
-export const getTags = (signal?: AbortSignal) => request<string[]>(`${API_URL}/tags`, signal)
+export const getCategories = async (signal?: AbortSignal) => {
+  const response = await request<RecipeListResponse>(`${API_URL}?limit=0&select=mealType`, signal)
+  return [...new Set(response.recipes.flatMap((recipe) => recipe.mealType))].sort((a, b) => a.localeCompare(b))
+}
 export const getRecipe = (id: string, signal?: AbortSignal) => request<Recipe>(`${API_URL}/${id}`, signal)
 export const prefetchRecipe = (id: number) => { void getRecipe(String(id)).catch(() => undefined) }
 export const clearApiCache = () => responseCache.clear()
