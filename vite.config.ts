@@ -3,6 +3,6 @@ import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS ? '/Recipe-Exploxrer/' : '/',
+  base: process.env.GITHUB_ACTIONS ? '/Recipe-Explorer/' : '/',
   plugins: [react()],
 })
