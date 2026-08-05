@@ -21,9 +21,10 @@ Recipe Explorer is a polished recipe browser built with React, TypeScript, and t
 | Visual design | Fully custom editorial visual system, responsive spacing, hover/focus states, image motion, and skeleton shimmer treatment. | Complete |
 | Sorting | Name, rating, and cook-time sorting is sent to DummyJSON and composes with search, tags, and pagination. Sort changes reset pagination. | Complete |
 | Favorites | Card and detail hearts persist IDs in `localStorage`; the Saved view retrieves all saved recipes and supports sorting. | Complete |
+| Personal greeting | First-time visitors choose a chef name in an accessible welcome dialog; the normalized name persists locally and appears in an editable header greeting. | Complete |
 | URL state (stretch) | Search, tag, sort, page, and favorites-only mode are represented in the query string and survive refresh/back/forward navigation. | Complete |
 | Light/dark theme (stretch) | Starts from the operating-system preference, provides an accessible toggle, and persists the user’s explicit choice. Both palettes pass the automated accessibility audit. | Complete |
-| Component tests (stretch) | Eight focused tests cover URL transitions, API composition, cancellation, favorites, malformed storage, and theme precedence. | Complete |
+| Component tests (stretch) | Nine focused tests cover URL transitions, API composition, cancellation, favorites, malformed storage, theme precedence, and chef-name persistence. | Complete |
 | Deployment (stretch) | GitHub Actions builds, tests, and publishes the app to GitHub Pages with a single-page application fallback. | Complete |
 
 ### Interaction rules
@@ -35,6 +36,7 @@ Recipe Explorer is a polished recipe browser built with React, TypeScript, and t
 - Request cleanup uses `AbortController`. In React development mode, Strict Mode intentionally starts and cancels an initial request before repeating it; the production build does not perform that development-only cycle.
 - Successful API responses are cached in memory for the session. Card hover and keyboard focus prefetch the corresponding detail payload.
 - Theme selection defaults to `prefers-color-scheme`, then persists an explicit selection under `recipe-explorer-theme`.
+- The first-visit chef name is trimmed, safely rendered by React, capitalized for the greeting, and persisted under `recipe-explorer-chef-name`; clicking the greeting reopens the editor.
 
 ## Run locally
 
@@ -118,8 +120,8 @@ The error path is exercised end to end: browser tests abort API traffic, verify 
 
 - `npm run build` passes TypeScript compilation and Vite's production bundle.
 - `npm run lint` passes with no reported issues.
-- `npm test` passes 8 focused tests covering URL state, API composition, request cancellation, favorite/offline persistence, malformed storage recovery, and theme precedence.
-- `npm run test:e2e` passes 16 deterministic Playwright checks across desktop Chromium and a Pixel 5 viewport. Normal API responses are intercepted with representative DummyJSON-shaped fixtures so the suite is reliable even when the free API is unavailable; separate tests still exercise disconnected and throttled networks.
+- `npm test` passes 9 focused tests covering URL state, API composition, request cancellation, favorite/offline persistence, malformed storage recovery, theme precedence, and chef-name normalization.
+- `npm run test:e2e` passes 18 deterministic Playwright checks across desktop Chromium and a Pixel 5 viewport, including the first-visit greeting and refresh persistence. Normal API responses are intercepted with representative DummyJSON-shaped fixtures so the suite is reliable even when the free API is unavailable; separate tests still exercise disconnected and throttled networks.
 - axe-core reports no detectable violations for either light or dark collection views at both tested viewport sizes.
 - Adverse-network checks cover an aborted request with successful retry, a delayed response with visible skeletons, and cached favorites while recipe requests are unavailable.
 - Direct DummyJSON probes confirmed a 12-item page at `skip=12`, pizza search results, and Italian-tag results composed with ascending name sorting.

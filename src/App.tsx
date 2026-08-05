@@ -1,21 +1,32 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Bookmark, ChefHat, Clock3, Heart, Moon, Search, SlidersHorizontal, Star, Sun, Users, UtensilsCrossed, X } from 'lucide-react'
 import { BrowserRouter, Link, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getRecipe, getRecipes, getTags, prefetchRecipe } from './api'
-import { useFavorites, useFetch, useTheme } from './hooks'
+import { useChefName, useFavorites, useFetch, useTheme } from './hooks'
 import type { Recipe, SortKey } from './types'
 import { updateCollectionParams } from './urlState'
 import './App.css'
 
 type FavoriteHandler = (recipe: Recipe) => void
 type ThemeProps = { theme: 'light' | 'dark'; toggleTheme: () => void }
+type ChefProps = { chefName: string; editChefName: () => void }
+const ChefContext = createContext<ChefProps>({ chefName: '', editChefName: () => undefined })
 
 function Brand() {
   return <Link className="brand" to="/" aria-label="Recipe Explorer home"><span className="brand-mark"><UtensilsCrossed size={18}/></span><span>RECIPE EXPLORER</span></Link>
 }
 
 function Header({ count, theme, toggleTheme }: { count: number } & ThemeProps) {
-  return <header><Brand/><div className="header-actions"><button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>{theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}</button><Link className="saved-link" to="/?favorites=true" aria-label={`Saved recipes${count ? `, ${count} saved` : ''}`}><Heart size={17}/><span>Saved</span>{count > 0 && <b>{count}</b>}</Link></div></header>
+  const { chefName, editChefName } = useContext(ChefContext)
+  return <header><Brand/><div className="header-actions">{chefName && <button className="chef-greeting" onClick={editChefName} aria-label={`Hi ${chefName}. Change your name`}>Hi {chefName}</button>}<button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>{theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}</button><Link className="saved-link" to="/?favorites=true" aria-label={`Saved recipes${count ? `, ${count} saved` : ''}`}><Heart size={17}/><span>Saved</span>{count > 0 && <b>{count}</b>}</Link></div></header>
+}
+
+function WelcomeDialog({ initialName, onSave }: { initialName: string; onSave: (name: string) => void }) {
+  const [name, setName] = useState(initialName)
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => { input.current?.focus() }, [])
+  const submit = (event: FormEvent) => { event.preventDefault(); if (name.trim()) onSave(name) }
+  return <div className="welcome-backdrop"><section className="welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><span className="welcome-icon"><ChefHat/></span><p className="section-number">WELCOME TO THE KITCHEN</p><h2 id="welcome-title">Hello chef, what should we call you?</h2><p>Tell us your name and we’ll make this recipe book feel like yours.</p><form onSubmit={submit}><label htmlFor="chef-name">Your name</label><input ref={input} id="chef-name" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="e.g. Michel" maxLength={40}/><button className="primary" disabled={!name.trim()}>Let’s cook</button></form></section></div>
 }
 
 function FavoriteButton({ recipe, active, toggle, large = false }: { recipe: Recipe; active: boolean; toggle: FavoriteHandler; large?: boolean }) {
@@ -87,6 +98,9 @@ function Detail({ favorites, toggle, theme, toggleTheme }: { favorites: Set<numb
 function AppContent() {
   const { favorites, savedRecipes, toggle } = useFavorites()
   const { theme, toggleTheme } = useTheme()
-  return <Routes><Route path="/" element={<Home favorites={favorites} cachedFavorites={savedRecipes} toggle={toggle} theme={theme} toggleTheme={toggleTheme}/>}/><Route path="/recipe/:id" element={<Detail favorites={favorites} toggle={toggle} theme={theme} toggleTheme={toggleTheme}/>}/></Routes>
+  const { chefName, saveChefName } = useChefName()
+  const [editingName, setEditingName] = useState(!chefName)
+  const chef = { chefName, editChefName: () => setEditingName(true) }
+  return <ChefContext.Provider value={chef}>{editingName && <WelcomeDialog initialName={chefName} onSave={(name) => { saveChefName(name); setEditingName(false) }}/>}<Routes><Route path="/" element={<Home favorites={favorites} cachedFavorites={savedRecipes} toggle={toggle} theme={theme} toggleTheme={toggleTheme}/>}/><Route path="/recipe/:id" element={<Detail favorites={favorites} toggle={toggle} theme={theme} toggleTheme={toggleTheme}/>}/></Routes></ChefContext.Provider>
 }
 export default function App() { return <BrowserRouter basename={import.meta.env.BASE_URL}><AppContent/></BrowserRouter> }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getInitialTheme, readFavoriteIds, readSavedRecipes, storeTheme, toggleStoredFavorite, type Theme } from './preferences'
+import { getInitialTheme, readChefName, readFavoriteIds, readSavedRecipes, storeChefName, storeTheme, toggleStoredFavorite, type Theme } from './preferences'
 import type { Recipe } from './types'
 
 export function useFavorites() {
@@ -14,6 +14,11 @@ export function useTheme() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   useEffect(() => { document.documentElement.dataset.theme = theme; storeTheme(theme) }, [theme])
   return { theme, toggleTheme: () => setTheme((value) => value === 'light' ? 'dark' : 'light') }
+}
+
+export function useChefName() {
+  const [chefName, setChefName] = useState(readChefName)
+  return { chefName, saveChefName: (name: string) => setChefName(storeChefName(name)) }
 }
 
 export function useFetch<T>(load: (signal: AbortSignal) => Promise<T>, deps: readonly unknown[]) {

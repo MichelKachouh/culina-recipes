@@ -33,7 +33,25 @@ async function mockApi(page: Page) {
   await page.route('https://dummyjson.com/recipes**', fulfillApi)
 }
 
-test.beforeEach(async ({ page }) => { await mockApi(page) })
+test.beforeEach(async ({ page }, testInfo) => {
+  await mockApi(page)
+  if (!testInfo.title.includes('welcomes a new chef')) {
+    await page.addInitScript(() => localStorage.setItem('recipe-explorer-chef-name', 'Test Chef'))
+  }
+})
+
+test('welcomes a new chef and remembers their name', async ({ page }) => {
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: 'Hello chef, what should we call you?' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByLabel('Your name').fill('michel')
+  await dialog.getByRole('button', { name: 'Let’s cook' }).click()
+  await expect(dialog).not.toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hi Michel. Change your name' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Hi Michel. Change your name' })).toBeVisible()
+  await expect(dialog).not.toBeVisible()
+})
 
 test('collection remains accessible and usable at each viewport', async ({ page }) => {
   await page.goto('/')

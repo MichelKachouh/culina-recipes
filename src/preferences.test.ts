@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getInitialTheme, readFavoriteIds, readSavedRecipes, toggleStoredFavorite } from './preferences'
+import { getInitialTheme, readChefName, readFavoriteIds, readSavedRecipes, storeChefName, toggleStoredFavorite } from './preferences'
 import { recipeFixture } from './test/fixtures'
 
 describe('favorite persistence', () => {
@@ -23,5 +23,12 @@ describe('theme preference', () => {
     expect(getInitialTheme(localStorage, true)).toBe('dark')
     localStorage.setItem('recipe-explorer-theme', 'light')
     expect(getInitialTheme(localStorage, true)).toBe('light')
+  })
+})
+
+describe('chef name preference', () => {
+  it('trims, capitalizes, and persists the greeting name', () => {
+    expect(storeChefName('  michel ')).toBe('Michel')
+    expect(readChefName()).toBe('Michel')
   })
 })
