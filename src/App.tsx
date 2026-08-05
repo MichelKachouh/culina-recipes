@@ -75,4 +75,4 @@ function AppContent() {
   const { theme, toggleTheme } = useTheme()
   return <Routes><Route path="/" element={<Home favorites={favorites} cachedFavorites={savedRecipes} toggle={toggle} theme={theme} toggleTheme={toggleTheme}/>}/><Route path="/recipe/:id" element={<Detail favorites={favorites} toggle={toggle} theme={theme} toggleTheme={toggleTheme}/>}/></Routes>
 }
-export default function App() { return <BrowserRouter><AppContent/></BrowserRouter> }
+export default function App() { return <BrowserRouter basename={import.meta.env.BASE_URL}><AppContent/></BrowserRouter> }
