@@ -2,6 +2,8 @@
 
 Mise is a polished recipe browser built with React, TypeScript, and the free [DummyJSON Recipes API](https://dummyjson.com/docs/recipes). Browse the collection, search, filter by tag, sort, save favorites, and open a full cooking view.
 
+**Live app:** https://michelkachouh.github.io/Recipe-Exploxrer/
+
 **Source:** https://github.com/MichelKachouh/Recipe-Exploxrer
 
 ## Feature and requirement coverage
