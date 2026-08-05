@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
+import { getInitialTheme, readFavoriteIds, readSavedRecipes, storeTheme, toggleStoredFavorite, type Theme } from './preferences'
+import type { Recipe } from './types'
 
 export function useFavorites() {
-  const [favorites, setFavorites] = useState<Set<number>>(() => {
-    try { return new Set(JSON.parse(localStorage.getItem('mise-favorites') ?? '[]') as number[]) }
-    catch { return new Set() }
-  })
-  const toggle = useCallback((id: number) => {
-    setFavorites((current) => {
-      const next = new Set(current)
-      if (next.has(id)) next.delete(id); else next.add(id)
-      localStorage.setItem('mise-favorites', JSON.stringify([...next]))
-      return next
-    })
+  const [favorites, setFavorites] = useState<Set<number>>(() => new Set(readFavoriteIds()))
+  const toggle = useCallback((recipe: Recipe) => {
+    setFavorites(toggleStoredFavorite(recipe))
   }, [])
-  return { favorites, toggle }
+  return { favorites, savedRecipes: readSavedRecipes(), toggle }
+}
+
+export function useTheme() {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme)
+  useEffect(() => { document.documentElement.dataset.theme = theme; storeTheme(theme) }, [theme])
+  return { theme, toggleTheme: () => setTheme((value) => value === 'light' ? 'dark' : 'light') }
 }
 
 export function useFetch<T>(load: (signal: AbortSignal) => Promise<T>, deps: readonly unknown[]) {

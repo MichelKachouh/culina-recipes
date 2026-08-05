@@ -1,11 +1,15 @@
 import type { Recipe, RecipeListResponse, SortKey } from './types'
 
 const API_URL = 'https://dummyjson.com/recipes'
+const responseCache = new Map<string, unknown>()
 
 async function request<T>(url: string, signal?: AbortSignal): Promise<T> {
+  if (responseCache.has(url)) return responseCache.get(url) as T
   const response = await fetch(url, { signal })
   if (!response.ok) throw new Error(`Request failed (${response.status})`)
-  return response.json() as Promise<T>
+  const data = await response.json() as T
+  responseCache.set(url, data)
+  return data
 }
 
 export function getRecipes(params: {
@@ -25,3 +29,5 @@ export function getRecipes(params: {
 
 export const getTags = (signal?: AbortSignal) => request<string[]>(`${API_URL}/tags`, signal)
 export const getRecipe = (id: string, signal?: AbortSignal) => request<Recipe>(`${API_URL}/${id}`, signal)
+export const prefetchRecipe = (id: number) => { void getRecipe(String(id)).catch(() => undefined) }
+export const clearApiCache = () => responseCache.clear()
