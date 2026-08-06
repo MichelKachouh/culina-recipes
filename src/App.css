@@ -134,6 +134,43 @@ button:not(:disabled),summary{cursor:pointer}
 .cook-mode button:not(:disabled):hover{transform:translateY(-2px)}
 .cook-mode button:not(:disabled):active{transform:translateY(0) scale(.97)}
 
+/* Detail actions deserve the same tactile finish as the recipe cards. */
+.secondary-action{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  transition:transform var(--motion-base) var(--ease-premium),background-color var(--motion-base),border-color var(--motion-base),color var(--motion-base),box-shadow var(--motion-base) var(--ease-premium);
+}
+.secondary-action::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(110deg,transparent 20%,color-mix(in srgb,var(--sage) 75%,transparent),transparent 80%);
+  transform:translateX(-115%);
+  transition:transform 620ms var(--ease-premium);
+}
+.secondary-action svg{transition:transform var(--motion-base) var(--ease-spring),color var(--motion-base)}
+.secondary-action:hover{
+  color:var(--orange);
+  border-color:color-mix(in srgb,var(--orange) 50%,var(--line));
+  transform:translateY(-3px);
+  box-shadow:0 12px 26px rgba(48,29,21,.12);
+}
+.secondary-action:hover::before{transform:translateX(115%)}
+.share-action:hover svg{transform:translate(2px,-2px) rotate(-8deg)}
+.cook-action:hover svg{transform:scale(1.12) rotate(5deg)}
+.secondary-action:active{transform:translateY(0) scale(.97);box-shadow:none}
+.share-action.is-complete{background:var(--sage);border-color:color-mix(in srgb,var(--green) 35%,var(--line));color:var(--green)}
+
+.cook-mode header button:hover{background:var(--sage);border-color:color-mix(in srgb,var(--orange) 45%,var(--line));color:var(--orange);transform:rotate(5deg) scale(1.04)}
+.cook-mode footer nav button:not(:disabled):hover{background:var(--green-2);box-shadow:0 10px 24px rgba(23,62,48,.2)}
+.cook-mode footer nav button:first-child:hover svg{transform:translateX(-3px)}
+.cook-mode footer nav button:last-child:hover svg{transform:translateX(3px)}
+.cook-mode footer nav button svg{transition:transform var(--motion-base) var(--ease-premium)}
+.cook-mode .wake-toggle:hover{background:color-mix(in srgb,var(--sage) 78%,var(--green));color:var(--ink);box-shadow:0 8px 20px rgba(23,62,48,.12)}
+.cook-mode footer .cook-done:hover{background:color-mix(in srgb,var(--orange) 84%,#fff);box-shadow:0 12px 28px rgba(94,43,31,.3)}
+
 @keyframes culina-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes culina-fade{from{opacity:0}to{opacity:1}}
 @keyframes culina-menu-in{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:none}}

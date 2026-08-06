@@ -1309,13 +1309,13 @@ function Detail({
                 large
               />
               <button
-                className="secondary-action"
+                className={`secondary-action share-action${shareStatus ? " is-complete" : ""}`}
                 onClick={() => void shareRecipe()}
               >
                 <Share2 size={17} /> {shareStatus || "Share"}
               </button>
               <button
-                className="secondary-action"
+                className="secondary-action cook-action"
                 onClick={() => setCooking(true)}
               >
                 <Maximize2 size={17} /> Cook mode
