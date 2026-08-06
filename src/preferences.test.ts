@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getInitialTheme, readChefName, readFavoriteIds, readSavedRecipes, storeChefName, toggleStoredFavorite } from './preferences'
+import { getInitialTheme, readChefAvatar, readChefName, readFavoriteIds, readSavedRecipes, storeChefAvatar, storeChefName, toggleStoredFavorite } from './preferences'
 import { recipeFixture } from './test/fixtures'
 
 describe('favorite persistence', () => {
@@ -30,5 +30,13 @@ describe('chef name preference', () => {
   it('trims, capitalizes, and persists the greeting name', () => {
     expect(storeChefName('  michel ')).toBe('Michel')
     expect(readChefName()).toBe('Michel')
+  })
+
+  it('stores and removes a validated profile image', () => {
+    const avatar = 'data:image/png;base64,cGljdHVyZQ=='
+    expect(storeChefAvatar(avatar)).toBe(avatar)
+    expect(readChefAvatar()).toBe(avatar)
+    storeChefAvatar('')
+    expect(readChefAvatar()).toBe('')
   })
 })

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Bookmark, ChefHat, ChevronDown, Clock3, Heart, Moon, Search, SlidersHorizontal, Sparkles, Star, Sun, Timer, Users, UtensilsCrossed, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bookmark, Camera, ChefHat, ChevronDown, Clock3, Heart, Moon, Search, SlidersHorizontal, Sparkles, Star, Sun, Timer, Users, UtensilsCrossed, X } from 'lucide-react'
 import { BrowserRouter, Link, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getCategories, getRecipe, getRecipes, prefetchRecipe } from './api'
 import { useChefName, useFavorites, useFetch, useTheme } from './hooks'
@@ -9,24 +9,41 @@ import './App.css'
 
 type FavoriteHandler = (recipe: Recipe) => void
 type ThemeProps = { theme: 'light' | 'dark'; toggleTheme: () => void }
-type ChefProps = { chefName: string; editChefName: () => void }
-const ChefContext = createContext<ChefProps>({ chefName: '', editChefName: () => undefined })
+type ChefProps = { chefName: string; chefAvatar: string; editChefName: () => void }
+const ChefContext = createContext<ChefProps>({ chefName: '', chefAvatar: '', editChefName: () => undefined })
+
+function chefInitials(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  return words.slice(0, 2).map((word) => word.charAt(0)).join('').toLocaleUpperCase()
+}
 
 function Brand() {
   return <Link className="brand" to="/" aria-label="Culina home"><span className="brand-mark"><UtensilsCrossed size={18}/></span><span><strong>Culina</strong><small>Recipes</small></span></Link>
 }
 
 function Header({ count, theme, toggleTheme }: { count: number } & ThemeProps) {
-  const { chefName, editChefName } = useContext(ChefContext)
-  return <header className="site-header"><Brand/><nav className="header-actions" aria-label="Personal controls">{chefName && <button className="chef-greeting" onClick={editChefName} aria-label={`Hi ${chefName}. Change your name`}><span className="avatar">{chefName.charAt(0)}</span><span>Hi, {chefName}</span></button>}<button className="icon-button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>{theme === 'light' ? <Moon size={18}/> : <Sun size={18}/>}</button><Link className="saved-link" to="/?favorites=true" aria-label={`Saved recipes${count ? `, ${count} saved` : ''}`}><Heart size={18}/><span>Saved</span>{count > 0 && <b>{count}</b>}</Link></nav></header>
+  const { chefName, chefAvatar, editChefName } = useContext(ChefContext)
+  return <header className="site-header"><Brand/><nav className="header-actions" aria-label="Personal controls">{chefName && <button className="chef-greeting" onClick={editChefName} aria-label={`Hi ${chefName}. Edit your profile`}><span className="avatar">{chefAvatar ? <img src={chefAvatar} alt=""/> : chefInitials(chefName)}</span><span>Hi, {chefName}</span></button>}<button className="icon-button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>{theme === 'light' ? <Moon size={18}/> : <Sun size={18}/>}</button><Link className="saved-link" to="/?favorites=true" aria-label={`Saved recipes${count ? `, ${count} saved` : ''}`}><Heart size={18}/><span>Saved</span>{count > 0 && <b>{count}</b>}</Link></nav></header>
 }
 
-function WelcomeDialog({ initialName, onSave }: { initialName: string; onSave: (name: string) => void }) {
+function WelcomeDialog({ initialName, initialAvatar, onSave }: { initialName: string; initialAvatar: string; onSave: (name: string, avatar: string) => void }) {
   const [name, setName] = useState(initialName)
+  const [avatar, setAvatar] = useState(initialAvatar)
+  const [avatarError, setAvatarError] = useState('')
   const input = useRef<HTMLInputElement>(null)
   useEffect(() => { input.current?.focus() }, [])
-  const submit = (event: FormEvent) => { event.preventDefault(); if (name.trim()) onSave(name) }
-  return <div className="welcome-backdrop"><section className="welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><span className="welcome-icon"><ChefHat/></span><p className="section-label">YOUR PERSONAL RECIPE BOOK</p><h2 id="welcome-title">Hello chef, what should we call you?</h2><p>Save dishes you love and make this kitchen feel like your own.</p><form onSubmit={submit}><label htmlFor="chef-name">Your name</label><input ref={input} id="chef-name" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="e.g. Michel" maxLength={40}/><button className="primary" disabled={!name.trim()}>Let’s cook <ArrowRight size={17}/></button></form><small>Stored only on this device. You can change it anytime.</small></section></div>
+  const submit = (event: FormEvent) => { event.preventDefault(); if (name.trim()) onSave(name, avatar) }
+  const chooseAvatar = (file?: File) => {
+    setAvatarError('')
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setAvatarError('Choose a JPG, PNG, or WebP image.'); return }
+    if (file.size > 2 * 1024 * 1024) { setAvatarError('Choose an image smaller than 2 MB.'); return }
+    const reader = new FileReader()
+    reader.onload = () => setAvatar(typeof reader.result === 'string' ? reader.result : '')
+    reader.onerror = () => setAvatarError('That image could not be read. Please try another.')
+    reader.readAsDataURL(file)
+  }
+  return <div className="welcome-backdrop"><section className="welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div className="profile-avatar">{avatar ? <img src={avatar} alt="Profile preview"/> : <span>{chefInitials(name) || <ChefHat/>}</span>}</div><p className="section-label">YOUR PERSONAL RECIPE BOOK</p><h2 id="welcome-title">Hello chef, what should we call you?</h2><p>Save dishes you love and make this kitchen feel like your own.</p><form onSubmit={submit}><div className="avatar-actions"><label className="avatar-upload" htmlFor="chef-avatar"><Camera size={16}/>{avatar ? 'Change photo' : 'Add a photo'}</label><input className="sr-only" id="chef-avatar" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => chooseAvatar(event.target.files?.[0])}/>{avatar && <button type="button" className="avatar-remove" onClick={() => { setAvatar(''); setAvatarError('') }}>Remove</button>}</div>{avatarError && <p className="avatar-error" role="alert">{avatarError}</p>}<label htmlFor="chef-name">Your name</label><input ref={input} id="chef-name" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="e.g. Chef Michel" maxLength={40}/><button className="primary" disabled={!name.trim()}>Let’s cook <ArrowRight size={17}/></button></form><small>Stored only on this device. You can change it anytime.</small></section></div>
 }
 
 function FavoriteButton({ recipe, active, toggle, large = false }: { recipe: Recipe; active: boolean; toggle: FavoriteHandler; large?: boolean }) {
@@ -102,7 +119,7 @@ function Detail({ favorites, toggle, theme, toggleTheme }: { favorites: Set<numb
 }
 
 function AppContent() {
-  const { favorites, savedRecipes, toggle } = useFavorites(); const { theme, toggleTheme } = useTheme(); const { chefName, saveChefName } = useChefName(); const [editingName, setEditingName] = useState(!chefName)
-  return <ChefContext.Provider value={{ chefName, editChefName: () => setEditingName(true) }}>{editingName && <WelcomeDialog initialName={chefName} onSave={(name) => { saveChefName(name); setEditingName(false) }}/>}<Routes><Route path="/" element={<Home favorites={favorites} cachedFavorites={savedRecipes} toggle={toggle} theme={theme} toggleTheme={toggleTheme}/>}/><Route path="/recipe/:id" element={<Detail favorites={favorites} toggle={toggle} theme={theme} toggleTheme={toggleTheme}/>}/></Routes></ChefContext.Provider>
+  const { favorites, savedRecipes, toggle } = useFavorites(); const { theme, toggleTheme } = useTheme(); const { chefName, chefAvatar, saveChefProfile } = useChefName(); const [editingName, setEditingName] = useState(!chefName)
+  return <ChefContext.Provider value={{ chefName, chefAvatar, editChefName: () => setEditingName(true) }}>{editingName && <WelcomeDialog initialName={chefName} initialAvatar={chefAvatar} onSave={(name, avatar) => { saveChefProfile(name, avatar); setEditingName(false) }}/>}<Routes><Route path="/" element={<Home favorites={favorites} cachedFavorites={savedRecipes} toggle={toggle} theme={theme} toggleTheme={toggleTheme}/>}/><Route path="/recipe/:id" element={<Detail favorites={favorites} toggle={toggle} theme={theme} toggleTheme={toggleTheme}/>}/></Routes></ChefContext.Provider>
 }
 export default function App() { return <BrowserRouter basename={import.meta.env.BASE_URL}><AppContent/></BrowserRouter> }

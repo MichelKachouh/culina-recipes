@@ -47,10 +47,22 @@ test('welcomes a new chef and remembers their name', async ({ page }) => {
   await dialog.getByLabel('Your name').fill('michel')
   await dialog.getByRole('button', { name: 'Let’s cook' }).click()
   await expect(dialog).not.toBeVisible()
-  await expect(page.getByRole('button', { name: 'Hi Michel. Change your name' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hi Michel. Edit your profile' })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Hi Michel. Change your name' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hi Michel. Edit your profile' })).toBeVisible()
   await expect(dialog).not.toBeVisible()
+})
+
+test('uses two initials and accepts an optional profile photo', async ({ page }) => {
+  await page.goto('/')
+  const profileButton = page.getByRole('button', { name: 'Hi Test Chef. Edit your profile' })
+  await expect(profileButton.locator('.avatar')).toHaveText('TC')
+  await profileButton.click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Your name').fill('Chef Michel')
+  await dialog.getByLabel('Add a photo').setInputFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: Buffer.from('profile-picture') })
+  await dialog.getByRole('button', { name: 'Let’s cook' }).click()
+  await expect(page.getByRole('button', { name: 'Hi Chef Michel. Edit your profile' }).locator('.avatar img')).toBeVisible()
 })
 
 test('collection remains accessible and usable at each viewport', async ({ page }) => {
