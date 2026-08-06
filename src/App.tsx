@@ -102,7 +102,7 @@ function Brand() {
       </span>
       <span>
         <strong>Culina</strong>
-        <small>Recipes</small>
+        <small>Maison</small>
       </span>
     </Link>
   );
@@ -319,7 +319,12 @@ function RecipeCard({
     >
       <div className="card-image">
         <Link to={`/recipe/${recipe.id}`} aria-label={`View ${recipe.name}`}>
-          <img src={recipe.image} alt={recipe.name} loading="lazy" decoding="async" />
+          <img
+            src={recipe.image}
+            alt={recipe.name}
+            loading="lazy"
+            decoding="async"
+          />
           <span className="cuisine">{recipe.cuisine}</span>
         </Link>
         <FavoriteButton recipe={recipe} active={active} toggle={toggle} />
@@ -751,19 +756,19 @@ function Home({
         <section className="hero">
           <div className="hero-copy">
             <p className="kicker">
-              <Sparkles size={14} /> Curated for curious cooks
+              <Sparkles size={14} /> The art of everyday dining
             </p>
             <h1>
-              Good food starts
+              Remarkable food,
               <br />
-              with a little <em>wonder.</em>
+              beautifully <em>considered.</em>
             </h1>
             <p className="intro">
-              Discover dependable recipes for everyday dinners, weekend
-              projects, and everything delicious in between.
+              A refined collection of recipes selected for memorable tables,
+              quiet evenings, and the pleasure of cooking well.
             </p>
             <a className="hero-cta" href="#collection">
-              Explore the collection <ArrowRight size={17} />
+              Enter the collection <ArrowRight size={17} />
             </a>
           </div>
           <div className="hero-art" aria-hidden="true">
@@ -772,9 +777,9 @@ function Home({
             <div className="hero-note">
               <ChefHat />
               <strong>{recipes.data?.total ?? "—"}</strong>
-              <span>recipes to discover</span>
+              <span>curated recipes</span>
             </div>
-            <p>COOK · TASTE · SHARE</p>
+            <p>THE CULINA EDIT</p>
           </div>
         </section>
         {recent.length > 0 && !hasFilters && (
@@ -866,7 +871,12 @@ function Home({
                           update({ q: item.name, page: "" });
                         }}
                       >
-                        <img src={item.image} alt="" loading="lazy" decoding="async" />
+                        <img
+                          src={item.image}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
                         <span>
                           <strong>{item.name}</strong>
                           <small>
@@ -1075,7 +1085,7 @@ function Home({
       </main>
       <footer>
         <Brand />
-        <p>Thoughtful recipes for everyday cooks.</p>
+        <p>A considered collection for the modern table.</p>
         <span>Powered by DummyJSON</span>
       </footer>
     </>
@@ -1261,7 +1271,12 @@ function Detail({
         </button>
         <section className="detail-hero">
           <div className="detail-image">
-            <img src={item.image} alt={item.name} decoding="async" fetchPriority="high" />
+            <img
+              src={item.image}
+              alt={item.name}
+              decoding="async"
+              fetchPriority="high"
+            />
             <span>{item.cuisine} cuisine</span>
           </div>
           <div className="detail-copy">
@@ -1390,7 +1405,7 @@ function Detail({
       </main>
       <footer>
         <Brand />
-        <p>Thoughtful recipes for everyday cooks.</p>
+        <p>A considered collection for the modern table.</p>
         <span>Powered by DummyJSON</span>
       </footer>
     </>
@@ -1618,7 +1633,12 @@ function CollectionsPage({
                               toggleRecipe(collection.id, recipe.id)
                             }
                           />
-                          <img src={recipe.image} alt="" loading="lazy" decoding="async" />
+                          <img
+                            src={recipe.image}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span>{recipe.name}</span>
                         </label>
                       ))}

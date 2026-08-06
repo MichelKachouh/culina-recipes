@@ -52,3 +52,47 @@ footer{max-width:1280px;margin:62px auto 0;border-top:1px solid var(--line);padd
 .utility-page{padding-bottom:70px}.utility-panel{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,5vw,56px);box-shadow:var(--shadow)}.utility-title{display:flex;align-items:end;justify-content:space-between;gap:20px}.utility-title h1{font-family:var(--serif);font-size:clamp(42px,6vw,68px);font-weight:400;margin:0}.utility-title p:last-child{color:var(--muted)}.utility-title>button{border:0;background:none;color:var(--orange);font-weight:800}.quick-add{display:flex;gap:10px;max-width:620px;margin:28px 0 38px}.quick-add input{min-width:0;flex:1;border:1px solid var(--line);border-radius:999px;background:var(--cream);color:var(--ink);padding:13px 18px}.shopping-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.shopping-groups section,.collection-grid>article{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--card)}.shopping-groups h2,.collection-grid h2{font-family:var(--serif);font-weight:400;margin:0 0 15px}.shopping-groups label{display:grid;grid-template-columns:20px 1fr 30px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.shopping-groups label:last-child{border-bottom:0}.shopping-groups label.checked span{text-decoration:line-through;color:var(--muted)}.shopping-groups label button,.collection-grid article header button{border:0;background:none;color:var(--muted);display:grid;place-items:center}.collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.collection-grid article header{display:flex;justify-content:space-between;gap:10px}.collection-grid article header span{font-size:10px;color:var(--muted)}.collection-grid article>p{color:var(--muted);font-size:12px}.collection-grid article>div{display:flex;flex-direction:column;gap:6px;margin-top:16px}.collection-grid label{display:grid;grid-template-columns:20px 48px 1fr;gap:10px;align-items:center;padding:7px;border-radius:9px}.collection-grid label:hover{background:var(--cream)}.collection-grid label img{width:48px;height:38px;border-radius:7px;object-fit:cover}.collection-grid label span{font-size:12px;font-weight:700}
 @media(max-width:900px){.utility-link span{display:none}.shopping-groups,.collection-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.utility-link{padding:7px}.utility-panel{border-radius:20px}.quick-add{align-items:stretch}.quick-add .primary{padding-inline:15px}.utility-title{align-items:flex-start;flex-direction:column}}
+
+/* Culina Maison — premium editorial art direction */
+:root{
+  --ink:#241b17;
+  --green:#3b241e;
+  --green-2:#6f5545;
+  --cream:#f1ece3;
+  --paper:#fbf8f2;
+  --card:#fdfbf7;
+  --muted:#746a61;
+  --orange:#8f3f2e;
+  --gold:#765023;
+  --sage:#e6ded1;
+  --line:rgba(52,35,27,.14);
+  --shadow:0 30px 90px rgba(57,39,29,.09);
+}
+[data-theme='dark']{
+  --ink:#f1eadf;
+  --green:#805844;
+  --green-2:#b38b69;
+  --cream:#171310;
+  --paper:#211b17;
+  --card:#29211c;
+  --muted:#b7a99e;
+  --orange:#d78467;
+  --gold:#d6aa67;
+  --sage:#352b25;
+  --line:rgba(242,232,218,.14);
+  --shadow:0 32px 90px rgba(0,0,0,.3);
+}
+[data-theme='dark'] .avatar,[data-theme='dark'] .profile-avatar{background:#6d3b2d}
+body{background-color:var(--cream);background-image:radial-gradient(circle at 12% 8%,rgba(167,122,57,.08),transparent 27%),radial-gradient(circle at 88% 30%,rgba(143,63,46,.05),transparent 25%)}
+.site-header{position:sticky;top:14px;z-index:60;width:calc(100% - 32px);max-width:1340px;height:72px;margin:14px auto 0;padding:0 20px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--paper) 88%,transparent);box-shadow:0 12px 40px rgba(50,32,24,.07);backdrop-filter:blur(18px)}
+.brand{gap:13px}.brand-mark{width:38px;height:38px;border-radius:50%;background:var(--green);color:#f7efe4;transform:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}.brand strong{font-size:25px;letter-spacing:.01em}.brand small{font-size:8px;letter-spacing:.24em;color:var(--gold)}
+.chef-greeting,.saved-link,.utility-link{font-size:11px;letter-spacing:.02em}.icon-button{border-radius:50%;background:transparent}.avatar{background:var(--orange);box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--gold)}
+main{max-width:1340px}.hero{min-height:630px;grid-template-columns:minmax(0,1.1fr) minmax(380px,.9fr);padding:92px 6% 80px}.hero:before{content:'CULINA';position:absolute;left:1%;bottom:-.16em;font-family:var(--serif);font-size:clamp(110px,17vw,230px);line-height:1;color:var(--ink);opacity:.025;letter-spacing:.02em;pointer-events:none}.kicker{color:var(--gold);font-size:9px;letter-spacing:.24em}.hero h1{max-width:800px;font-size:clamp(64px,7.3vw,104px);line-height:.9;letter-spacing:-.045em;margin:26px 0 34px}.hero h1 em{color:var(--orange)}.intro{max-width:620px;font-family:var(--serif);font-size:19px;line-height:1.65;color:var(--muted)}.hero-cta{margin-top:20px;padding:13px 0 8px;border-color:var(--gold);font-size:11px;letter-spacing:.12em;text-transform:uppercase}.hero-art{height:440px}.hero-note{width:244px;height:244px;background:var(--green);border:1px solid rgba(255,255,255,.15);box-shadow:0 32px 70px rgba(49,29,22,.25);transform:rotate(2deg)}.hero-note:before{content:'';position:absolute;inset:11px;border:1px solid rgba(255,255,255,.2);border-radius:50%}.hero-note strong{font-size:65px}.hero-note span{font-size:9px;letter-spacing:.2em}.orbit-one{width:365px;height:365px;border-color:var(--gold);opacity:.45}.orbit-two{width:430px;height:430px;border-color:var(--gold);opacity:.28}.hero-art>p{color:var(--gold);letter-spacing:.42em}
+.explore,.utility-panel{border-radius:8px;padding:clamp(28px,4.5vw,64px);background:color-mix(in srgb,var(--paper) 96%,transparent);box-shadow:var(--shadow)}.section-heading{margin-bottom:36px}.section-label{color:var(--gold);letter-spacing:.23em}.section-heading h2,.recipe-content h2,.recent-heading h2{letter-spacing:-.02em}.section-heading>div>p:last-child{font-family:var(--serif);font-size:16px}.toolbar{padding:8px;border-radius:6px;background:var(--cream);gap:8px}.search,.filter-trigger{border-radius:3px}.search-submit,.popover-done{border-radius:2px;background:var(--green);letter-spacing:.06em;text-transform:uppercase;font-size:10px}.filter-popover,.search-suggestions{border-radius:5px;box-shadow:0 24px 70px rgba(38,25,18,.2)}.active-filters>span{border-radius:3px;background:transparent;border-color:var(--gold)}
+.grid{gap:22px}.card{border-radius:4px;border-color:var(--line);box-shadow:0 8px 28px rgba(49,34,26,.035);background:var(--card)}.card:hover{transform:translateY(-7px);box-shadow:0 26px 52px rgba(49,34,26,.13)}.card-image{aspect-ratio:1.3}.card-image:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}.cuisine{left:15px;top:15px;border-radius:2px;padding:8px 11px;background:color-mix(in srgb,var(--paper) 92%,transparent);color:#2a1d18;letter-spacing:.16em}.heart{border-radius:50%;box-shadow:0 8px 24px rgba(30,20,15,.16)}.card-body{padding:23px 22px 25px}.eyebrow{color:var(--gold);letter-spacing:.19em}.card-body h2{font-size:27px;letter-spacing:-.01em}.meta{padding-top:16px;border-top:1px solid var(--line)}
+.recent{padding-top:18px}.recent-strip{gap:14px}.recent-strip .card{box-shadow:none}.pagination button,.primary{border-radius:2px;letter-spacing:.07em;text-transform:uppercase;font-size:10px}.state-icon{border-radius:50%;background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.detail-hero{border-radius:7px}.detail-image{min-height:670px}.detail-copy h1{letter-spacing:-.035em}.detail-lede{font-family:var(--serif);font-size:17px}.heart-large,.secondary-action,.add-shopping{border-radius:2px}.facts{border-color:var(--gold)}.recipe-content{padding-top:90px}.ingredients li{padding:15px 0}.recipe-content aside{border-radius:4px;background:var(--green);box-shadow:0 25px 55px rgba(48,29,21,.2)}.serving-control{border-radius:3px}.cook-mode header,.cook-mode footer{background:var(--paper)}
+.utility-title h1{letter-spacing:-.035em}.quick-add input{border-radius:3px}.shopping-groups section,.collection-grid>article{border-radius:4px}.profile-avatar{border-radius:50%;box-shadow:0 0 0 1px var(--gold),0 14px 35px rgba(41,27,20,.18)}.welcome-dialog{border-radius:7px}.welcome-icon{border-radius:50%;transform:none}.avatar-upload,.avatar-remove{border-radius:2px}
+footer{border-color:var(--gold);padding-top:42px;padding-bottom:46px}
+@media(max-width:940px){.site-header{top:8px;margin-top:8px}.hero{min-height:560px;padding-top:74px}.hero h1{font-size:66px}.hero-art{transform:scale(.78)}.detail-image{min-height:520px}}
+@media(max-width:650px){.site-header{width:calc(100% - 16px);height:62px;padding:0 10px;border-radius:5px}.brand-mark{width:34px;height:34px}.brand strong{font-size:21px}.hero{min-height:500px;padding:74px 5px 62px}.hero h1{font-size:53px;line-height:.93}.intro{font-size:17px}.explore,.utility-panel{border-radius:5px}.grid{gap:22px}.card{border-radius:3px}.card-body h2{font-size:26px}.detail-hero{border-radius:4px}.detail-image{min-height:360px}.welcome-dialog{border-radius:5px}}
