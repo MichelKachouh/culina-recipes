@@ -1,0 +1,12 @@
+{
+  "name": "Culina — Recipes worth keeping",
+  "short_name": "Culina",
+  "description": "A refined recipe collection and cooking companion.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f1e8",
+  "theme_color": "#173e30",
+  "icons": [
+    { "src": "culina-chef.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

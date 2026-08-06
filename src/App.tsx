@@ -319,7 +319,7 @@ function RecipeCard({
     >
       <div className="card-image">
         <Link to={`/recipe/${recipe.id}`} aria-label={`View ${recipe.name}`}>
-          <img src={recipe.image} alt={recipe.name} loading="lazy" />
+          <img src={recipe.image} alt={recipe.name} loading="lazy" decoding="async" />
           <span className="cuisine">{recipe.cuisine}</span>
         </Link>
         <FavoriteButton recipe={recipe} active={active} toggle={toggle} />
@@ -866,7 +866,7 @@ function Home({
                           update({ q: item.name, page: "" });
                         }}
                       >
-                        <img src={item.image} alt="" />
+                        <img src={item.image} alt="" loading="lazy" decoding="async" />
                         <span>
                           <strong>{item.name}</strong>
                           <small>
@@ -1261,7 +1261,7 @@ function Detail({
         </button>
         <section className="detail-hero">
           <div className="detail-image">
-            <img src={item.image} alt={item.name} />
+            <img src={item.image} alt={item.name} decoding="async" fetchPriority="high" />
             <span>{item.cuisine} cuisine</span>
           </div>
           <div className="detail-copy">
@@ -1618,7 +1618,7 @@ function CollectionsPage({
                               toggleRecipe(collection.id, recipe.id)
                             }
                           />
-                          <img src={recipe.image} alt="" />
+                          <img src={recipe.image} alt="" loading="lazy" decoding="async" />
                           <span>{recipe.name}</span>
                         </label>
                       ))}
