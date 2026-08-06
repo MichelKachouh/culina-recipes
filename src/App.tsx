@@ -23,6 +23,7 @@ import {
   Maximize2,
   Minus,
   Moon,
+  Pencil,
   Plus,
   Search,
   Share2,
@@ -1537,20 +1538,47 @@ function CollectionsPage({
   recipes,
   theme,
   toggleTheme,
-}: { favorites: Set<number>; recipes: Recipe[] } & ThemeProps) {
+}: {
+  favorites: Set<number>;
+  recipes: Recipe[];
+} & ThemeProps) {
   const [collections, setCollections] =
     useState<RecipeCollection[]>(readCollections);
   const [draft, setDraft] = useState("");
+  const [editingId, setEditingId] = useState("");
+  const [editingName, setEditingName] = useState("");
+  const [error, setError] = useState("");
   const updateCollections = (next: RecipeCollection[]) =>
     setCollections(storeCollections(next));
   const create = (event: FormEvent) => {
     event.preventDefault();
-    if (!draft.trim()) return;
+    const name = draft.trim();
+    if (!name) return;
+    if (
+      collections.some(
+        (collection) =>
+          collection.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+      )
+    ) {
+      setError("That collection already exists.");
+      return;
+    }
     updateCollections([
       ...collections,
-      { id: `collection-${Date.now()}`, name: draft.trim(), recipeIds: [] },
+      { id: `collection-${Date.now()}`, name, recipeIds: [] },
     ]);
     setDraft("");
+    setError("");
+  };
+  const rename = (collectionId: string) => {
+    const name = editingName.trim();
+    if (!name) return;
+    updateCollections(
+      collections.map((collection) =>
+        collection.id === collectionId ? { ...collection, name } : collection,
+      ),
+    );
+    setEditingId("");
   };
   const toggleRecipe = (collectionId: string, recipeId: number) =>
     updateCollections(
@@ -1590,6 +1618,11 @@ function CollectionsPage({
             />
             <button className="primary">Create</button>
           </form>
+          {error && (
+            <p className="collection-error" role="alert">
+              {error}
+            </p>
+          )}
           {collections.length === 0 ? (
             <div className="state">
               <div className="state-icon">
@@ -1604,26 +1637,108 @@ function CollectionsPage({
                 <article key={collection.id}>
                   <header>
                     <div>
-                      <h2>{collection.name}</h2>
-                      <span>{collection.recipeIds.length} recipes</span>
+                      {editingId === collection.id ? (
+                        <form
+                          className="rename-collection"
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            rename(collection.id);
+                          }}
+                        >
+                          <input
+                            aria-label={`Rename ${collection.name}`}
+                            value={editingName}
+                            onChange={(event) =>
+                              setEditingName(event.target.value)
+                            }
+                            maxLength={50}
+                          />
+                          <button>Save</button>
+                        </form>
+                      ) : (
+                        <h2>{collection.name}</h2>
+                      )}
+                      <span>
+                        {collection.recipeIds.length}{" "}
+                        {collection.recipeIds.length === 1
+                          ? "recipe"
+                          : "recipes"}
+                      </span>
                     </div>
-                    <button
-                      aria-label={`Delete ${collection.name}`}
-                      onClick={() =>
-                        updateCollections(
-                          collections.filter(
-                            (item) => item.id !== collection.id,
-                          ),
-                        )
-                      }
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    <div className="collection-actions">
+                      <button
+                        aria-label={`Rename ${collection.name}`}
+                        onClick={() => {
+                          setEditingId(collection.id);
+                          setEditingName(collection.name);
+                        }}
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      <button
+                        aria-label={`Delete ${collection.name}`}
+                        onClick={() =>
+                          updateCollections(
+                            collections.filter(
+                              (item) => item.id !== collection.id,
+                            ),
+                          )
+                        }
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </header>
+                  {collection.recipeIds.length > 0 && (
+                    <div className="collection-recipes">
+                      {collection.recipeIds
+                        .map((recipeId) =>
+                          saved.find((recipe) => recipe.id === recipeId),
+                        )
+                        .filter((recipe): recipe is Recipe => Boolean(recipe))
+                        .map((recipe) => (
+                          <div className="collection-recipe" key={recipe.id}>
+                            <Link to={`/recipe/${recipe.id}`}>
+                              <img
+                                src={recipe.image}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                              />
+                              <span>
+                                <strong>{recipe.name}</strong>
+                                <small>
+                                  {recipe.cuisine} ·{" "}
+                                  {recipe.prepTimeMinutes +
+                                    recipe.cookTimeMinutes}{" "}
+                                  min
+                                </small>
+                              </span>
+                            </Link>
+                            <button
+                              aria-label={`Remove ${recipe.name} from ${collection.name}`}
+                              onClick={() =>
+                                toggleRecipe(collection.id, recipe.id)
+                              }
+                            >
+                              <X size={14} />
+                            </button>
+                          </div>
+                        ))}
+                    </div>
+                  )}
                   {saved.length === 0 ? (
                     <p>Save recipes with the heart, then organize them here.</p>
                   ) : (
-                    <div>
+                    <details
+                      className="collection-picker"
+                      open={collection.recipeIds.length === 0}
+                    >
+                      <summary>
+                        {collection.recipeIds.length
+                          ? "Manage recipes"
+                          : "Add saved recipes"}
+                      </summary>
                       {saved.map((recipe) => (
                         <label key={recipe.id}>
                           <input
@@ -1642,7 +1757,7 @@ function CollectionsPage({
                           <span>{recipe.name}</span>
                         </label>
                       ))}
-                    </div>
+                    </details>
                   )}
                 </article>
               ))}
