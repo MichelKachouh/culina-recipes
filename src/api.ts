@@ -16,18 +16,20 @@ export function getRecipes(params: {
   page: number; query: string; tags: string[]; sort: SortKey; minRating?: number; signal?: AbortSignal
 }) {
   const { page, query, tags, sort, minRating = 0, signal } = params
-  const clientFiltered = Boolean(minRating || tags.length)
-  const url = new URL(query
-    ? `${API_URL}/search`
-    : API_URL)
-  if (query) url.searchParams.set('q', query)
+  const clientFiltered = Boolean(query || minRating || tags.length)
+  const url = new URL(API_URL)
   url.searchParams.set('limit', clientFiltered ? '0' : '12')
   url.searchParams.set('skip', clientFiltered ? '0' : String((page - 1) * 12))
   url.searchParams.set('sortBy', sort)
   url.searchParams.set('order', sort === 'name' ? 'asc' : 'desc')
   return request<RecipeListResponse>(url.toString(), signal).then((response) => {
     if (!clientFiltered) return response
-    const matching = response.recipes.filter((recipe) => recipe.rating >= minRating && (!tags.length || tags.some((tag) => recipe.mealType.includes(tag))))
+    const needle = query.trim().toLocaleLowerCase()
+    const matching = response.recipes.filter((recipe) => {
+      const searchable = needle ? [recipe.name, recipe.cuisine, ...recipe.tags, ...recipe.mealType, ...recipe.ingredients] : []
+      const matchesQuery = !needle || searchable.some((value) => value.toLocaleLowerCase().includes(needle))
+      return matchesQuery && recipe.rating >= minRating && (!tags.length || tags.some((tag) => recipe.mealType.includes(tag)))
+    })
     const start = (page - 1) * 12
     return { recipes: matching.slice(start, start + 12), total: matching.length, skip: start, limit: 12 }
   })

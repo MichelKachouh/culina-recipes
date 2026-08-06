@@ -4,13 +4,18 @@ import { clearApiCache, getRecipes } from './api'
 describe('recipe request composition', () => {
   afterEach(() => { clearApiCache(); vi.unstubAllGlobals() })
 
-  it('composes search, pagination, and sorting in one valid query string', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ recipes: [], total: 0, skip: 12, limit: 12 }) })
+  it('searches the complete API catalog before paginating results', async () => {
+    const recipes = [{
+      id: 1, name: 'Summer Salad', cuisine: 'Mediterranean', tags: ['Fresh'], mealType: ['Lunch'],
+      ingredients: ['Tomato', 'Feta'], rating: 4.8,
+    }]
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ recipes, total: 1, skip: 0, limit: 0 }) })
     vi.stubGlobal('fetch', fetchMock)
-    await getRecipes({ page: 2, query: 'pizza', tags: [], sort: 'rating' })
+    const result = await getRecipes({ page: 1, query: 'feta', tags: [], sort: 'rating' })
     const requested = new URL(fetchMock.mock.calls[0][0] as string)
-    expect(requested.pathname).toBe('/recipes/search')
-    expect(Object.fromEntries(requested.searchParams)).toEqual({ q: 'pizza', limit: '12', skip: '12', sortBy: 'rating', order: 'desc' })
+    expect(requested.pathname).toBe('/recipes')
+    expect(Object.fromEntries(requested.searchParams)).toEqual({ limit: '0', skip: '0', sortBy: 'rating', order: 'desc' })
+    expect(result.recipes.map((recipe) => recipe.id)).toEqual([1])
   })
 
   it('filters the full result set by minimum rating before paginating', async () => {
