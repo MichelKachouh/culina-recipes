@@ -172,10 +172,12 @@ function WelcomeDialog({
   initialName,
   initialAvatar,
   onSave,
+  onClose,
 }: {
   initialName: string;
   initialAvatar: string;
   onSave: (name: string, avatar: string) => void;
+  onClose: () => void;
 }) {
   const [name, setName] = useState(initialName);
   const [avatar, setAvatar] = useState(initialAvatar);
@@ -183,7 +185,16 @@ function WelcomeDialog({
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     input.current?.focus();
-  }, []);
+    document.body.classList.add("modal-open");
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.classList.remove("modal-open");
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [onClose]);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (name.trim()) onSave(name, avatar);
@@ -214,6 +225,14 @@ function WelcomeDialog({
         aria-modal="true"
         aria-labelledby="welcome-title"
       >
+        <button
+          className="welcome-close"
+          type="button"
+          onClick={onClose}
+          aria-label="Close profile setup"
+        >
+          <X size={20} />
+        </button>
         <div className="profile-avatar">
           {avatar ? (
             <img src={avatar} alt="Profile preview" />
@@ -769,7 +788,7 @@ function Home({
               quiet evenings, and the pleasure of cooking well.
             </p>
             <a className="hero-cta" href="#collection">
-              Enter the collection <ArrowRight size={17} />
+              Browse recipes <ArrowRight size={17} />
             </a>
           </div>
           <div className="hero-art" aria-hidden="true">
@@ -1824,6 +1843,7 @@ function AppContent() {
             saveChefProfile(name, avatar);
             setEditingName(false);
           }}
+          onClose={() => setEditingName(false)}
         />
       )}
       <Routes>

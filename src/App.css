@@ -171,6 +171,67 @@ button:not(:disabled),summary{cursor:pointer}
 .cook-mode .wake-toggle:hover{background:color-mix(in srgb,var(--sage) 78%,var(--green));color:var(--ink);box-shadow:0 8px 20px rgba(23,62,48,.12)}
 .cook-mode footer .cook-done:hover{background:color-mix(in srgb,var(--orange) 84%,#fff);box-shadow:0 12px 28px rgba(94,43,31,.3)}
 
+/* Conversion and mobile-friction remediation. */
+body.modal-open{overflow:hidden}
+.welcome-backdrop{background:rgba(12,23,18,.62)}
+.welcome-dialog{position:relative}
+.welcome-close{
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:var(--cream);
+  color:var(--ink);
+  transition:transform var(--motion-base) var(--ease-premium),background-color var(--motion-base),color var(--motion-base),border-color var(--motion-base);
+}
+.welcome-close:hover{transform:rotate(6deg);background:var(--sage);color:var(--orange);border-color:color-mix(in srgb,var(--orange) 45%,var(--line))}
+.hero-cta{
+  width:max-content;
+  min-height:48px;
+  padding:0 20px;
+  border:1px solid var(--green);
+  background:var(--green);
+  color:#fff;
+  box-shadow:0 12px 28px rgba(59,36,30,.16);
+}
+.hero-cta:hover{background:var(--green-2);border-color:var(--green-2);color:#fff;transform:translateY(-2px);box-shadow:0 16px 34px rgba(59,36,30,.22)}
+
+@media(max-width:650px){
+  main{padding-inline:12px}
+  .hero{min-height:auto;padding-block:52px 44px}
+  .hero h1{font-size:clamp(44px,14vw,53px);margin-block:20px 24px}
+  .hero-cta{margin-top:14px}
+  .explore{padding:24px 14px}
+  .section-heading{margin-bottom:24px}
+  .grid{gap:16px}
+  .card-image{aspect-ratio:4/3}
+  .card-body{padding:17px 16px 18px}
+  .card-body h2{min-height:0;margin-top:8px;font-size:23px;line-height:1.15}
+  .meta{display:grid;grid-template-columns:repeat(3,max-content);justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;white-space:nowrap;font-size:11px}
+  .recent{padding:0 2px 32px}
+  .recent-heading{margin-bottom:16px}
+  .recent-strip{gap:16px}
+  .recent-strip .card{min-width:min(78%,290px)}
+  .results-row{margin-top:24px}
+  footer{margin-top:32px}
+  .welcome-backdrop{place-items:start center;padding:24px 14px 20vh}
+  .welcome-dialog{max-height:calc(80dvh - 24px);padding:30px 20px 24px}
+  .welcome-dialog h2{padding-inline:18px;font-size:30px}
+  .welcome-dialog>p:not(.section-label){font-size:14px;line-height:1.5;margin-bottom:18px}
+  .profile-avatar{width:62px;height:62px;margin-bottom:14px}
+  .avatar-actions{margin-bottom:16px}
+  .avatar-upload,.avatar-remove{min-height:44px}
+  .welcome-dialog label,.welcome-dialog input,.welcome-dialog .primary{font-size:14px}
+  .welcome-dialog>small{font-size:11px;line-height:1.45}
+  .section-label,.eyebrow,.difficulty,.cuisine{font-size:10px}
+}
+
 @keyframes culina-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes culina-fade{from{opacity:0}to{opacity:1}}
 @keyframes culina-menu-in{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:none}}
@@ -270,7 +331,7 @@ main{max-width:1340px}.hero{min-height:630px;grid-template-columns:minmax(0,1.1f
 .utility-title h1{letter-spacing:-.035em}.quick-add input{border-radius:3px}.shopping-groups section,.collection-grid>article{border-radius:4px}.profile-avatar{border-radius:50%;box-shadow:0 0 0 1px var(--gold),0 14px 35px rgba(41,27,20,.18)}.welcome-dialog{border-radius:7px}.welcome-icon{border-radius:50%;transform:none}.avatar-upload,.avatar-remove{border-radius:2px}
 footer{border-color:var(--gold);padding-top:42px;padding-bottom:46px}
 @media(max-width:940px){.site-header{top:8px;margin-top:8px}.hero{min-height:560px;padding-top:74px}.hero h1{font-size:66px}.hero-art{transform:scale(.78)}.detail-image{min-height:520px}}
-@media(max-width:650px){.site-header{width:calc(100% - 16px);height:62px;padding:0 10px;border-radius:5px}.brand-mark{width:34px;height:34px}.brand strong{font-size:21px}.hero{min-height:500px;padding:74px 5px 62px}.hero h1{font-size:53px;line-height:.93}.intro{font-size:17px}.explore,.utility-panel{border-radius:5px}.grid{gap:22px}.card{border-radius:3px}.card-body h2{font-size:26px}.detail-hero{border-radius:4px}.detail-image{min-height:360px}.welcome-dialog{border-radius:5px}}
+@media(max-width:650px){.site-header{width:calc(100% - 16px);height:62px;padding:0 10px;border-radius:5px}.brand-mark{width:34px;height:34px}.brand strong{font-size:21px}.hero{min-height:500px;padding:74px 5px 62px}.hero h1{font-size:53px;line-height:.93}.intro{font-size:17px}.explore,.utility-panel{border-radius:5px}.grid{gap:16px}.card{border-radius:3px}.card-image{aspect-ratio:4/3}.card-body h2{font-size:26px}.detail-hero{border-radius:4px}.detail-image{min-height:360px}.welcome-dialog{border-radius:5px}}
 .cook-mode footer .cook-done{background:var(--orange);box-shadow:0 8px 24px rgba(94,43,31,.22)}
 
 .collection-error{max-width:620px;margin:-25px 0 28px;color:var(--orange);font-size:12px;font-weight:700}.collection-actions{display:flex;gap:4px}.collection-actions button{width:34px;height:34px;border-radius:50%!important}.rename-collection{display:flex;gap:7px;margin-bottom:5px}.rename-collection input{min-width:0;width:100%;border:0;border-bottom:1px solid var(--gold);background:transparent;color:var(--ink);font-family:var(--serif);font-size:22px;outline:0}.rename-collection button{border:0;background:var(--green);color:#fff;padding:6px 9px;font-size:9px;font-weight:800;text-transform:uppercase}.collection-recipes{gap:8px!important;margin:20px 0 12px!important}.collection-recipe{display:grid;grid-template-columns:1fr 30px;align-items:center;border:1px solid var(--line);background:var(--paper);padding:7px}.collection-recipe>a{min-width:0;display:grid;grid-template-columns:62px 1fr;align-items:center;gap:11px;color:var(--ink);text-decoration:none}.collection-recipe img{width:62px;height:48px;object-fit:cover}.collection-recipe span{min-width:0;display:flex;flex-direction:column}.collection-recipe strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.collection-recipe small{margin-top:3px;color:var(--muted);font-size:9px}.collection-recipe>button{width:30px;height:30px;border:0;background:none;color:var(--muted);display:grid;place-items:center}.collection-picker{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}.collection-picker summary{cursor:pointer;color:var(--gold);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}.collection-picker>label{display:grid}.collection-picker:not([open])>label{display:none}
