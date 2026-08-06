@@ -2,7 +2,7 @@
 
 > A polished, accessible recipe discovery experience built for curious home cooks.
 
-[Live application](https://michelkachouh.github.io/Recipe-Explorer/) · [Source code](https://github.com/MichelKachouh/Recipe-Explorer) · [UX audit report](docs/UX_AUDIT_REPORT.md)
+[Live application](https://culina-recipes.netlify.app/) · [Source code](https://github.com/MichelKachouh/Recipe-Explorer) · [UX audit report](docs/UX_AUDIT_REPORT.md)
 
 Culina turns a public recipe catalogue into a calm, personal cooking companion. Visitors can search by recipe name, browse categories, sort results, save favorites for offline access, and open a focused step-by-step cooking view. Preferences—including theme, saved recipes, and the chef greeting—persist on the device.
 
