@@ -169,3 +169,51 @@ test('skeleton remains visible on a throttled response', async ({ page }) => {
   await expect(page.locator('.skeleton').first()).toBeVisible()
   await expect(page.locator('.card:not(.skeleton)').first()).toBeVisible()
 })
+
+test('offers ingredient suggestions and dietary filters', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('searchbox', { name: 'Search recipes' }).fill('mozzarella')
+  await expect(page.getByRole('listbox', { name: 'Recipe suggestions' })).toBeVisible()
+  await page.getByRole('option', { name: /Italian Margherita Pizza/ }).click()
+  await expect(page).toHaveURL(/q=Italian\+Margherita\+Pizza/)
+  await page.getByRole('button', { name: 'Filter by dietary needs' }).click()
+  await page.getByRole('option', { name: 'Vegetarian' }).click()
+  await expect(page).toHaveURL(/diet=vegetarian/)
+})
+
+test('scales servings and presents step-by-step cooking mode', async ({ page }) => {
+  await page.goto('/recipe/1')
+  await page.getByRole('button', { name: 'Increase servings' }).click()
+  await expect(page.getByLabel('Adjust servings').getByText('5')).toBeVisible()
+  await page.getByRole('button', { name: 'Cook mode' }).click()
+  await expect(page.getByRole('dialog', { name: 'Italian Margherita Pizza' })).toContainText('Step 1 of 3')
+  await page.getByRole('button', { name: /Next/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('Step 2 of 3')
+  await page.getByRole('button', { name: 'Close cooking mode' }).click()
+})
+
+test('adds recipe ingredients to the persistent shopping list', async ({ page }) => {
+  await page.goto('/recipe/1')
+  await page.getByRole('button', { name: 'Add ingredients to shopping list' }).click()
+  await page.getByRole('link', { name: 'Shopping list' }).click()
+  await expect(page.getByRole('heading', { name: 'Shopping list' })).toBeVisible()
+  await expect(page.getByText('Pizza dough')).toBeVisible()
+})
+
+test('organizes saved recipes into custom collections', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.card:not(.skeleton)').first().getByRole('button').click()
+  await page.getByRole('link', { name: 'Recipe collections' }).click()
+  await page.getByLabel('New collection name').fill('Weeknight')
+  await page.getByRole('button', { name: 'Create' }).click()
+  const collection = page.getByRole('article').filter({ hasText: 'Weeknight' })
+  await collection.getByText('Italian Margherita Pizza').click()
+  await expect(collection).toContainText('1 recipes')
+})
+
+test('shows recently viewed recipes on return to discovery', async ({ page }) => {
+  await page.goto('/recipe/1')
+  await expect(page.getByRole('heading', { name: 'Italian Margherita Pizza', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: 'Culina home' }).first().click()
+  await expect(page.getByRole('heading', { name: 'Recently viewed' })).toBeVisible()
+})

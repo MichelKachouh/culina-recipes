@@ -15,6 +15,10 @@ Culina turns a public recipe catalogue into a calm, personal cooking companion. 
 - Light and dark themes use shared semantic design tokens.
 - Keyboard navigation, native controls, visible focus, semantic landmarks, and automated axe checks support accessibility.
 - Detail pages include ingredients, instructions, total time, prep and cook time, servings, difficulty, rating, calories, and tags.
+- Adjustable servings scale recognizable ingredient quantities, while cooking mode provides focused step navigation and screen-wake support.
+- Ingredient and cuisine suggestions, dietary filters, and recently viewed recipes make discovery more personal.
+- Shopping lists and named recipe collections persist locally alongside saved recipes.
+- Native sharing, responsive image delivery, and installable offline PWA support make Culina useful beyond the browser tab.
 - Requests are abortable, successful responses are cached, and recipe details prefetch on card intent.
 
 ## Quality snapshot
