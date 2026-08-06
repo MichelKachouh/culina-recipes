@@ -96,12 +96,14 @@ The project deliberately keeps its dependency surface small. URL state makes col
 
 Netlify publishes the production build from `main`. The repository includes a single-page application fallback for direct route navigation and a service worker for installable offline use.
 
-## Roadmap
+## What I would build next with more time
 
-- Cross-device accounts and favorite synchronization
-- Cross-device shopping lists and collection synchronization
-- Internationalization and right-to-left layout support
-- Responsive image sources and stronger performance telemetry
+- Add optional user accounts so favorites, collections, shopping lists, profile details, and preferences synchronize across devices.
+- Move personal data from browser storage to a small authenticated backend while keeping the current offline-first behavior.
+- Add ingredient-based search, exclusions, and richer dietary controls for faster recipe discovery.
+- Introduce weekly meal planning with drag-and-drop scheduling and automatic shopping-list generation.
+- Expand component and end-to-end coverage around custom collections, offline recovery, and cooking mode.
+- Add internationalization, right-to-left layout support, responsive image sources, and production performance telemetry.
 
 ## Tools and AI assistance
 
