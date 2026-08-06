@@ -19,17 +19,20 @@ import {
   Heart,
   History,
   Leaf,
+  ListChecks,
   Maximize2,
   Minus,
   Moon,
   Plus,
   Search,
   Share2,
+  ShoppingBasket,
   SlidersHorizontal,
   Sparkles,
   Star,
   Sun,
   Timer,
+  Trash2,
   Users,
   UtensilsCrossed,
   X,
@@ -52,9 +55,16 @@ import {
 } from "./api";
 import {
   matchesDietary,
+  ingredientsToShoppingItems,
+  readCollections,
   readRecentRecipes,
+  readShoppingList,
   recordRecentRecipe,
   scaleIngredient,
+  storeCollections,
+  storeShoppingList,
+  type RecipeCollection,
+  type ShoppingItem,
   type DietaryKey,
 } from "./features";
 import { useChefName, useFavorites, useFetch, useTheme } from "./hooks";
@@ -120,6 +130,22 @@ function Header({ count, theme, toggleTheme }: { count: number } & ThemeProps) {
             <span>Hi, {chefName}</span>
           </button>
         )}
+        <Link
+          className="utility-link"
+          to="/collections"
+          aria-label="Recipe collections"
+        >
+          <ListChecks size={18} />
+          <span>Collections</span>
+        </Link>
+        <Link
+          className="utility-link"
+          to="/shopping"
+          aria-label="Shopping list"
+        >
+          <ShoppingBasket size={18} />
+          <span>Shopping</span>
+        </Link>
         <button
           className="icon-button"
           onClick={toggleTheme}
@@ -1159,6 +1185,7 @@ function Detail({
   const [servings, setServings] = useState(1);
   const [cooking, setCooking] = useState(false);
   const [shareStatus, setShareStatus] = useState("");
+  const [shoppingStatus, setShoppingStatus] = useState("");
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
@@ -1211,6 +1238,16 @@ function Detail({
     } catch {
       setShareStatus("");
     }
+  };
+  const addToShoppingList = () => {
+    const existing = readShoppingList();
+    const next = [...existing];
+    for (const shoppingItem of ingredientsToShoppingItems(item)) {
+      if (!next.some((current) => current.id === shoppingItem.id))
+        next.push(shoppingItem);
+    }
+    storeShoppingList(next);
+    setShoppingStatus("Added");
   };
   return (
     <>
@@ -1296,6 +1333,10 @@ function Detail({
             <p className="content-intro">
               Everything to have ready before you begin.
             </p>
+            <button className="add-shopping" onClick={addToShoppingList}>
+              <ShoppingBasket size={16} />{" "}
+              {shoppingStatus || "Add ingredients to shopping list"}
+            </button>
             <div className="serving-control" aria-label="Adjust servings">
               <span>Servings</span>
               <button
@@ -1356,6 +1397,243 @@ function Detail({
   );
 }
 
+function ShoppingPage({
+  count,
+  theme,
+  toggleTheme,
+}: { count: number } & ThemeProps) {
+  const [items, setItems] = useState<ShoppingItem[]>(readShoppingList);
+  const [draft, setDraft] = useState("");
+  const updateItems = (next: ShoppingItem[]) =>
+    setItems(storeShoppingList(next));
+  const addCustom = (event: FormEvent) => {
+    event.preventDefault();
+    if (!draft.trim()) return;
+    updateItems([
+      ...items,
+      {
+        id: `custom-${Date.now()}`,
+        text: draft.trim(),
+        recipeName: "Other",
+        checked: false,
+      },
+    ]);
+    setDraft("");
+  };
+  const groups = Object.entries(
+    items.reduce<Record<string, ShoppingItem[]>>(
+      (all, item) => ({
+        ...all,
+        [item.recipeName]: [...(all[item.recipeName] ?? []), item],
+      }),
+      {},
+    ),
+  );
+  return (
+    <>
+      <Header count={count} theme={theme} toggleTheme={toggleTheme} />
+      <main className="utility-page">
+        <Link className="back" to="/">
+          <ArrowLeft size={17} /> Back to recipes
+        </Link>
+        <section className="utility-panel">
+          <div className="utility-title">
+            <div>
+              <p className="section-label">PLAN YOUR SHOP</p>
+              <h1>Shopping list</h1>
+              <p>Ingredients from every recipe, together in one place.</p>
+            </div>
+            {items.some((item) => item.checked) && (
+              <button
+                onClick={() =>
+                  updateItems(items.filter((item) => !item.checked))
+                }
+              >
+                Clear checked
+              </button>
+            )}
+          </div>
+          <form className="quick-add" onSubmit={addCustom}>
+            <input
+              aria-label="Add shopping item"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Add another item…"
+            />
+            <button className="primary">Add</button>
+          </form>
+          {items.length === 0 ? (
+            <div className="state">
+              <div className="state-icon">
+                <ShoppingBasket />
+              </div>
+              <h2>Your list is ready.</h2>
+              <p>Add ingredients from any recipe, or type an item above.</p>
+            </div>
+          ) : (
+            <div className="shopping-groups">
+              {groups.map(([group, groupItems]) => (
+                <section key={group}>
+                  <h2>{group}</h2>
+                  {groupItems?.map((item) => (
+                    <label
+                      className={item.checked ? "checked" : ""}
+                      key={item.id}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={item.checked}
+                        onChange={() =>
+                          updateItems(
+                            items.map((current) =>
+                              current.id === item.id
+                                ? { ...current, checked: !current.checked }
+                                : current,
+                            ),
+                          )
+                        }
+                      />
+                      <span>{item.text}</span>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.text}`}
+                        onClick={() =>
+                          updateItems(
+                            items.filter((current) => current.id !== item.id),
+                          )
+                        }
+                      >
+                        <X size={15} />
+                      </button>
+                    </label>
+                  ))}
+                </section>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+    </>
+  );
+}
+
+function CollectionsPage({
+  favorites,
+  recipes,
+  theme,
+  toggleTheme,
+}: { favorites: Set<number>; recipes: Recipe[] } & ThemeProps) {
+  const [collections, setCollections] =
+    useState<RecipeCollection[]>(readCollections);
+  const [draft, setDraft] = useState("");
+  const updateCollections = (next: RecipeCollection[]) =>
+    setCollections(storeCollections(next));
+  const create = (event: FormEvent) => {
+    event.preventDefault();
+    if (!draft.trim()) return;
+    updateCollections([
+      ...collections,
+      { id: `collection-${Date.now()}`, name: draft.trim(), recipeIds: [] },
+    ]);
+    setDraft("");
+  };
+  const toggleRecipe = (collectionId: string, recipeId: number) =>
+    updateCollections(
+      collections.map((collection) =>
+        collection.id === collectionId
+          ? {
+              ...collection,
+              recipeIds: collection.recipeIds.includes(recipeId)
+                ? collection.recipeIds.filter((id) => id !== recipeId)
+                : [...collection.recipeIds, recipeId],
+            }
+          : collection,
+      ),
+    );
+  const saved = recipes.filter((recipe) => favorites.has(recipe.id));
+  return (
+    <>
+      <Header count={favorites.size} theme={theme} toggleTheme={toggleTheme} />
+      <main className="utility-page">
+        <Link className="back" to="/">
+          <ArrowLeft size={17} /> Back to recipes
+        </Link>
+        <section className="utility-panel">
+          <div className="utility-title">
+            <div>
+              <p className="section-label">YOUR RECIPE BOOK</p>
+              <h1>Collections</h1>
+              <p>Group saved recipes for any mood, plan, or occasion.</p>
+            </div>
+          </div>
+          <form className="quick-add" onSubmit={create}>
+            <input
+              aria-label="New collection name"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="e.g. Weeknight favorites"
+            />
+            <button className="primary">Create</button>
+          </form>
+          {collections.length === 0 ? (
+            <div className="state">
+              <div className="state-icon">
+                <ListChecks />
+              </div>
+              <h2>Create your first collection.</h2>
+              <p>Give it a name, then add any of your saved recipes.</p>
+            </div>
+          ) : (
+            <div className="collection-grid">
+              {collections.map((collection) => (
+                <article key={collection.id}>
+                  <header>
+                    <div>
+                      <h2>{collection.name}</h2>
+                      <span>{collection.recipeIds.length} recipes</span>
+                    </div>
+                    <button
+                      aria-label={`Delete ${collection.name}`}
+                      onClick={() =>
+                        updateCollections(
+                          collections.filter(
+                            (item) => item.id !== collection.id,
+                          ),
+                        )
+                      }
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </header>
+                  {saved.length === 0 ? (
+                    <p>Save recipes with the heart, then organize them here.</p>
+                  ) : (
+                    <div>
+                      {saved.map((recipe) => (
+                        <label key={recipe.id}>
+                          <input
+                            type="checkbox"
+                            checked={collection.recipeIds.includes(recipe.id)}
+                            onChange={() =>
+                              toggleRecipe(collection.id, recipe.id)
+                            }
+                          />
+                          <img src={recipe.image} alt="" />
+                          <span>{recipe.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+    </>
+  );
+}
+
 function AppContent() {
   const { favorites, savedRecipes, toggle } = useFavorites();
   const { theme, toggleTheme } = useTheme();
@@ -1394,6 +1672,27 @@ function AppContent() {
             <Detail
               favorites={favorites}
               toggle={toggle}
+              theme={theme}
+              toggleTheme={toggleTheme}
+            />
+          }
+        />
+        <Route
+          path="/shopping"
+          element={
+            <ShoppingPage
+              count={favorites.size}
+              theme={theme}
+              toggleTheme={toggleTheme}
+            />
+          }
+        />
+        <Route
+          path="/collections"
+          element={
+            <CollectionsPage
+              favorites={favorites}
+              recipes={savedRecipes}
               theme={theme}
               toggleTheme={toggleTheme}
             />
