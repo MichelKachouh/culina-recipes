@@ -25,8 +25,8 @@ Culina turns a public recipe catalogue into a calm, personal cooking companion. 
 
 | Area | Coverage |
 | --- | --- |
-| Unit and component tests | 9 passing tests across API composition, hooks, URL state, and preferences |
-| Browser acceptance | 18 scenarios across desktop Chromium and a Pixel 5 viewport |
+| Unit and component tests | 17 passing tests across API composition, feature logic, hooks, URL state, and preferences |
+| Browser acceptance | 32 scenarios across desktop Chromium and a Pixel 5 viewport |
 | Accessibility | Automated axe checks for light mode and the dark-theme filter flow |
 | Resilience | Disconnected, retry, delayed response, cached favorites, and malformed storage paths |
 | Engineering checks | Strict TypeScript production build and Oxlint |
@@ -94,14 +94,22 @@ The project deliberately keeps its dependency surface small. URL state makes col
 
 ## Deployment
 
-GitHub Actions validates and publishes the production bundle to GitHub Pages. The repository includes a single-page application fallback for direct detail-route navigation.
+Netlify publishes the production build from `main`. The repository includes a single-page application fallback for direct route navigation and a service worker for installable offline use.
 
 ## Roadmap
 
 - Cross-device accounts and favorite synchronization
-- Ingredient-based meal planning and consolidated shopping lists
+- Cross-device shopping lists and collection synchronization
 - Internationalization and right-to-left layout support
 - Responsive image sources and stronger performance telemetry
+
+## Tools and AI assistance
+
+I used Visual Studio Code, Git, GitHub, Netlify, Playwright, Vitest, Oxlint, and browser development tools while building and testing the project.
+
+I also used OpenAI Codex as an AI-assisted development tool. It supported code review, debugging, test generation, accessibility checks, responsive QA, documentation, and iterative design refinement. I reviewed the resulting changes, validated them through automated tests and production checks, and made the final implementation decisions.
+
+AI assistance was used to accelerate the development workflow, not to replace verification or technical judgment.
 
 ## Data and attribution
 
