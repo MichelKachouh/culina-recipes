@@ -262,7 +262,7 @@ function WelcomeDialog({
             value={name}
             onChange={(event) => setName(event.target.value)}
             autoComplete="name"
-            placeholder="e.g. Chef Michel"
+            placeholder="e.g. John Doe"
             maxLength={40}
           />
           <button className="primary" disabled={!name.trim()}>
