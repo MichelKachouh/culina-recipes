@@ -1585,12 +1585,23 @@ function CollectionsPage({
   const rename = (collectionId: string) => {
     const name = editingName.trim();
     if (!name) return;
+    if (
+      collections.some(
+        (collection) =>
+          collection.id !== collectionId &&
+          collection.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+      )
+    ) {
+      setError("That collection already exists.");
+      return;
+    }
     updateCollections(
       collections.map((collection) =>
         collection.id === collectionId ? { ...collection, name } : collection,
       ),
     );
     setEditingId("");
+    setError("");
   };
   const toggleRecipe = (collectionId: string, recipeId: number) =>
     updateCollections(
@@ -1606,6 +1617,21 @@ function CollectionsPage({
       ),
     );
   const saved = recipes.filter((recipe) => favorites.has(recipe.id));
+  const savedIdKey = saved.map((recipe) => recipe.id).join(",");
+  useEffect(() => {
+    const savedIds = new Set(savedIdKey.split(",").filter(Boolean).map(Number));
+    setCollections((current) => {
+      const cleaned = current.map((collection) => ({
+        ...collection,
+        recipeIds: collection.recipeIds.filter((id) => savedIds.has(id)),
+      }));
+      const changed = cleaned.some(
+        (collection, index) =>
+          collection.recipeIds.length !== current[index].recipeIds.length,
+      );
+      return changed ? storeCollections(cleaned) : current;
+    });
+  }, [savedIdKey]);
   return (
     <>
       <Header count={favorites.size} theme={theme} toggleTheme={toggleTheme} />
