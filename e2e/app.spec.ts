@@ -114,13 +114,11 @@ test("uses two initials and accepts an optional profile photo", async ({
   await profileButton.click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Your name").fill("Chef Michel");
-  await dialog
-    .getByLabel("Add a photo")
-    .setInputFiles({
-      name: "avatar.png",
-      mimeType: "image/png",
-      buffer: Buffer.from("profile-picture"),
-    });
+  await dialog.getByLabel("Add a photo").setInputFiles({
+    name: "avatar.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("profile-picture"),
+  });
   await dialog.getByRole("button", { name: "Let’s cook" }).click();
   await expect(
     page
@@ -297,7 +295,13 @@ test("scales servings and presents step-by-step cooking mode", async ({
   ).toContainText("Step 1 of 3");
   await page.getByRole("button", { name: /Next/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Step 2 of 3");
-  await page.getByRole("button", { name: "Close cooking mode" }).click();
+  await page.getByRole("button", { name: /Next/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Step 3 of 3");
+  await page.getByRole("button", { name: /Done/ }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(
+    page.getByRole("heading", { name: "Find your next favorite" }),
+  ).toBeVisible();
 });
 
 test("adds recipe ingredients to the persistent shopping list", async ({
@@ -331,7 +335,9 @@ test("organizes saved recipes into custom collections", async ({ page }) => {
     collection.getByRole("link", { name: /Italian Margherita Pizza/ }),
   ).toBeVisible();
   await collection.getByRole("button", { name: "Rename Weeknight" }).click();
-  await page.getByRole("textbox", { name: "Rename Weeknight" }).fill("Dinner parties");
+  await page
+    .getByRole("textbox", { name: "Rename Weeknight" })
+    .fill("Dinner parties");
   await page.getByRole("button", { name: "Save" }).click();
   await page.reload();
   await expect(

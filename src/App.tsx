@@ -1096,9 +1096,11 @@ function Home({
 function CookingMode({
   recipe,
   onClose,
+  onDone,
 }: {
   recipe: Recipe;
   onClose: () => void;
+  onDone: () => void;
 }) {
   const [step, setStep] = useState(0);
   const [wakeActive, setWakeActive] = useState(false);
@@ -1172,12 +1174,15 @@ function CookingMode({
           >
             <ArrowLeft /> Previous
           </button>
-          <button
-            disabled={step === recipe.instructions.length - 1}
-            onClick={() => setStep((value) => value + 1)}
-          >
-            Next <ArrowRight />
-          </button>
+          {step === recipe.instructions.length - 1 ? (
+            <button className="cook-done" onClick={onDone}>
+              Done <Sparkles />
+            </button>
+          ) : (
+            <button onClick={() => setStep((value) => value + 1)}>
+              Next <ArrowRight />
+            </button>
+          )}
         </nav>
       </footer>
     </div>
@@ -1263,7 +1268,14 @@ function Detail({
   return (
     <>
       {cooking && (
-        <CookingMode recipe={item} onClose={() => setCooking(false)} />
+        <CookingMode
+          recipe={item}
+          onClose={() => setCooking(false)}
+          onDone={() => {
+            setCooking(false);
+            navigate("/");
+          }}
+        />
       )}
       <Header count={favorites.size} theme={theme} toggleTheme={toggleTheme} />
       <main className="detail">
