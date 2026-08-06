@@ -19,8 +19,12 @@ import {
   Heart,
   History,
   Leaf,
+  Maximize2,
+  Minus,
   Moon,
+  Plus,
   Search,
+  Share2,
   SlidersHorizontal,
   Sparkles,
   Star,
@@ -50,6 +54,7 @@ import {
   matchesDietary,
   readRecentRecipes,
   recordRecentRecipe,
+  scaleIngredient,
   type DietaryKey,
 } from "./features";
 import { useChefName, useFavorites, useFetch, useTheme } from "./hooks";
@@ -1051,6 +1056,97 @@ function Home({
   );
 }
 
+function CookingMode({
+  recipe,
+  onClose,
+}: {
+  recipe: Recipe;
+  onClose: () => void;
+}) {
+  const [step, setStep] = useState(0);
+  const [wakeActive, setWakeActive] = useState(false);
+  const wakeLock = useRef<{ release: () => Promise<void> } | null>(null);
+  useEffect(
+    () => () => {
+      void wakeLock.current?.release();
+    },
+    [],
+  );
+  const toggleWake = async () => {
+    if (wakeLock.current) {
+      await wakeLock.current.release();
+      wakeLock.current = null;
+      setWakeActive(false);
+      return;
+    }
+    try {
+      const sentinel = await (
+        navigator as Navigator & {
+          wakeLock?: {
+            request: (
+              type: "screen",
+            ) => Promise<{ release: () => Promise<void> }>;
+          };
+        }
+      ).wakeLock?.request("screen");
+      if (sentinel) {
+        wakeLock.current = sentinel;
+        setWakeActive(true);
+      }
+    } catch {
+      setWakeActive(false);
+    }
+  };
+  return (
+    <div
+      className="cook-mode"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cook-title"
+    >
+      <header>
+        <div>
+          <p>COOKING MODE</p>
+          <h2 id="cook-title">{recipe.name}</h2>
+        </div>
+        <button onClick={onClose} aria-label="Close cooking mode">
+          <X />
+        </button>
+      </header>
+      <main>
+        <span>
+          Step {step + 1} of {recipe.instructions.length}
+        </span>
+        <strong>{String(step + 1).padStart(2, "0")}</strong>
+        <p>{recipe.instructions[step]}</p>
+      </main>
+      <footer>
+        <button
+          className="wake-toggle"
+          onClick={() => void toggleWake()}
+          aria-pressed={wakeActive}
+        >
+          {wakeActive ? "Screen stays awake" : "Keep screen awake"}
+        </button>
+        <nav aria-label="Cooking steps">
+          <button
+            disabled={step === 0}
+            onClick={() => setStep((value) => value - 1)}
+          >
+            <ArrowLeft /> Previous
+          </button>
+          <button
+            disabled={step === recipe.instructions.length - 1}
+            onClick={() => setStep((value) => value + 1)}
+          >
+            Next <ArrowRight />
+          </button>
+        </nav>
+      </footer>
+    </div>
+  );
+}
+
 function Detail({
   favorites,
   toggle,
@@ -1060,11 +1156,17 @@ function Detail({
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const recipe = useFetch((signal) => getRecipe(id, signal), [id]);
+  const [servings, setServings] = useState(1);
+  const [cooking, setCooking] = useState(false);
+  const [shareStatus, setShareStatus] = useState("");
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
   useEffect(() => {
-    if (recipe.data) recordRecentRecipe(recipe.data);
+    if (recipe.data) {
+      recordRecentRecipe(recipe.data);
+      setServings(recipe.data.servings);
+    }
   }, [recipe.data]);
   if (recipe.loading)
     return (
@@ -1094,8 +1196,27 @@ function Detail({
     );
   const item = recipe.data;
   const totalTime = item.prepTimeMinutes + item.cookTimeMinutes;
+  const shareRecipe = async () => {
+    const data = {
+      title: item.name,
+      text: `Cook ${item.name} with Culina`,
+      url: window.location.href,
+    };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else {
+        await navigator.clipboard.writeText(window.location.href);
+        setShareStatus("Link copied");
+      }
+    } catch {
+      setShareStatus("");
+    }
+  };
   return (
     <>
+      {cooking && (
+        <CookingMode recipe={item} onClose={() => setCooking(false)} />
+      )}
       <Header count={favorites.size} theme={theme} toggleTheme={toggleTheme} />
       <main className="detail">
         <button className="back" onClick={() => navigate(-1)}>
@@ -1122,6 +1243,18 @@ function Detail({
                 toggle={toggle}
                 large
               />
+              <button
+                className="secondary-action"
+                onClick={() => void shareRecipe()}
+              >
+                <Share2 size={17} /> {shareStatus || "Share"}
+              </button>
+              <button
+                className="secondary-action"
+                onClick={() => setCooking(true)}
+              >
+                <Maximize2 size={17} /> Cook mode
+              </button>
               <span>
                 <Star size={18} fill="currentColor" /> {item.rating.toFixed(1)}{" "}
                 <small>{item.reviewCount} reviews</small>
@@ -1163,11 +1296,29 @@ function Detail({
             <p className="content-intro">
               Everything to have ready before you begin.
             </p>
+            <div className="serving-control" aria-label="Adjust servings">
+              <span>Servings</span>
+              <button
+                aria-label="Decrease servings"
+                disabled={servings <= 1}
+                onClick={() => setServings((value) => Math.max(1, value - 1))}
+              >
+                <Minus size={15} />
+              </button>
+              <strong>{servings}</strong>
+              <button
+                aria-label="Increase servings"
+                disabled={servings >= 24}
+                onClick={() => setServings((value) => Math.min(24, value + 1))}
+              >
+                <Plus size={15} />
+              </button>
+            </div>
             <ul className="ingredients">
               {item.ingredients.map((ingredient) => (
                 <li key={ingredient}>
                   <span />
-                  {ingredient}
+                  {scaleIngredient(ingredient, servings / item.servings)}
                 </li>
               ))}
             </ul>
