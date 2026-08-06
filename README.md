@@ -1,10 +1,10 @@
-# Recipe Explorer
+# Culina
 
 > A polished, accessible recipe discovery experience built for curious home cooks.
 
 [Live application](https://michelkachouh.github.io/Recipe-Explorer/) · [Source code](https://github.com/MichelKachouh/Recipe-Explorer) · [UX audit report](docs/UX_AUDIT_REPORT.md)
 
-Recipe Explorer turns a public recipe catalogue into a calm, personal cooking companion. Visitors can search by recipe name, browse categories, sort results, save favorites for offline access, and open a focused step-by-step cooking view. Preferences—including theme, saved recipes, and the chef greeting—persist on the device.
+Culina turns a public recipe catalogue into a calm, personal cooking companion. Visitors can search by recipe name, browse categories, sort results, save favorites for offline access, and open a focused step-by-step cooking view. Preferences—including theme, saved recipes, and the chef greeting—persist on the device.
 
 ## Product highlights
 
@@ -101,7 +101,7 @@ GitHub Actions validates and publishes the production bundle to GitHub Pages. Th
 
 ## Data and attribution
 
-Recipe content and photography are supplied by the [DummyJSON Recipes API](https://dummyjson.com/docs/recipes). Recipe Explorer is a portfolio project and is not affiliated with DummyJSON.
+Recipe content and photography are supplied by the [DummyJSON Recipes API](https://dummyjson.com/docs/recipes). Culina is a portfolio project and is not affiliated with DummyJSON.
 
 ## Author
 

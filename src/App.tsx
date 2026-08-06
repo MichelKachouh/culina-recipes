@@ -13,7 +13,7 @@ type ChefProps = { chefName: string; editChefName: () => void }
 const ChefContext = createContext<ChefProps>({ chefName: '', editChefName: () => undefined })
 
 function Brand() {
-  return <Link className="brand" to="/" aria-label="Recipe Explorer home"><span className="brand-mark"><UtensilsCrossed size={18}/></span><span><strong>Recipe</strong><small>Explorer</small></span></Link>
+  return <Link className="brand" to="/" aria-label="Culina home"><span className="brand-mark"><UtensilsCrossed size={18}/></span><span><strong>Culina</strong><small>Recipes</small></span></Link>
 }
 
 function Header({ count, theme, toggleTheme }: { count: number } & ThemeProps) {

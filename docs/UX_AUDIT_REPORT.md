@@ -1,4 +1,4 @@
-# Recipe Explorer — Product Quality Report
+# Culina — Product Quality Report
 
 **Audit date:** 5 August 2026  
 **Branch:** `redesign/product-quality-pass`  
@@ -6,7 +6,7 @@
 
 ## Executive summary
 
-The redesign moves Recipe Explorer from a functional catalogue to a coherent consumer product. The information hierarchy is clearer, discovery controls now explain their behavior, active state is visible and reversible, cards communicate more decision-making information, and recipe detail pages are easier to scan while cooking.
+The redesign moves Culina from a functional catalogue to a coherent consumer product. The information hierarchy is clearer, discovery controls now explain their behavior, active state is visible and reversible, cards communicate more decision-making information, and recipe detail pages are easier to scan while cooking.
 
 The existing React/TypeScript architecture was preserved. The work focused on product quality rather than introducing unnecessary dependencies or speculative backend features.
 
