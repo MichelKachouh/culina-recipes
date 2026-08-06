@@ -21,6 +21,144 @@ footer{max-width:1280px;margin:62px auto 0;border-top:1px solid var(--line);padd
 @media(max-width:650px){.site-header{height:68px;padding:0 16px}.brand small,.chef-greeting>span:not(.avatar),.saved-link>span{display:none}.chef-greeting{padding:4px}.header-actions{gap:3px}.icon-button{width:38px;height:38px}.saved-link{padding:8px}main{padding:0 13px}.hero{min-height:445px;display:block;padding:58px 8px}.hero h1{font-size:52px}.intro{font-size:15px}.hero-art{display:none}.explore{padding:28px 15px;border-radius:20px}.section-heading{align-items:start}.section-heading h2{font-size:32px}.section-heading>div>p:last-child{font-size:13px}.clear-saved{font-size:0;padding:8px}.toolbar{display:flex;flex-direction:column;padding:8px}.toolbar>*{width:100%}.search{padding-left:12px}.search-submit{padding:0 13px}.filter-popover{width:100%}.active-filter-row{align-items:flex-start;flex-direction:column}.active-filters{margin-bottom:-8px}.results-row{align-items:flex-end;gap:12px}.results-row span{text-align:right;font-size:11px}.grid{grid-template-columns:1fr;gap:17px}.card-image{aspect-ratio:1.35}.pagination{gap:10px;justify-content:space-between}.pagination button{font-size:12px;padding:11px 13px}.detail{padding:0 13px}.detail-hero{border-radius:18px}.detail-image{min-height:340px}.detail-copy{padding:31px 22px}.detail-copy h1{font-size:46px}.detail-actions{align-items:flex-start;flex-direction:column}.facts{grid-template-columns:repeat(2,1fr)}.recipe-content{grid-template-columns:1fr;padding:52px 10px;gap:45px}footer{margin-top:38px;padding:30px 17px}footer p{display:none}.welcome-dialog{padding:34px 23px}.welcome-dialog h2{font-size:34px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+/* Culina motion system: composed, tactile, and quiet. */
+:root{
+  --motion-fast:160ms;
+  --motion-base:260ms;
+  --motion-slow:520ms;
+  --ease-premium:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --focus-ring:0 0 0 4px color-mix(in srgb,var(--orange) 22%,transparent);
+}
+
+html{scroll-behavior:smooth}
+body{transition:background-color var(--motion-slow) var(--ease-premium),color var(--motion-base) ease}
+a,button,input,select,summary{ -webkit-tap-highlight-color:transparent }
+button,a,summary{touch-action:manipulation}
+button:not(:disabled),summary{cursor:pointer}
+
+:where(a,button,input,select,summary):focus-visible{
+  outline:2px solid var(--orange);
+  outline-offset:3px;
+  box-shadow:var(--focus-ring);
+}
+
+.brand-mark,.icon-button,.chef-greeting,.saved-link,.hero-cta,.clear-saved,
+.search,.search-submit,.select-wrap,.filter-trigger,.filter-scroll button,
+.popover-done,.active-filters>span,.active-filters button,.clear-all-filters,
+.pagination button,.primary,.back,.heart,.add-shopping,.serving-control button,
+.collection-actions button,.collection-recipe,.collection-recipe>button,
+.shopping-item,.shopping-item button,.shopping-form button,.cook-mode button{
+  transition-property:transform,background-color,border-color,color,box-shadow,opacity;
+  transition-duration:var(--motion-base);
+  transition-timing-function:var(--ease-premium);
+}
+
+.brand:hover .brand-mark{transform:rotate(3deg) scale(1.06);box-shadow:0 10px 24px rgba(23,62,48,.2)}
+.icon-button:hover,.chef-greeting:hover,.saved-link:hover{border-color:color-mix(in srgb,var(--green) 25%,var(--line));transform:translateY(-2px)}
+.icon-button:active,.chef-greeting:active,.saved-link:active{transform:translateY(0) scale(.96)}
+.icon-button svg{transition:transform var(--motion-base) var(--ease-spring)}
+.icon-button:hover svg{transform:rotate(8deg) scale(1.08)}
+.saved-link b,.avatar{transition:transform var(--motion-base) var(--ease-spring)}
+.saved-link:hover b,.chef-greeting:hover .avatar{transform:scale(1.08)}
+
+.hero-copy{animation:culina-rise 720ms var(--ease-premium) both}
+.hero-art{animation:culina-fade 900ms 100ms var(--ease-premium) both}
+.hero-note{animation:culina-float 5.5s ease-in-out infinite}
+.orbit-two{animation:culina-orbit 28s linear infinite}
+.hero-cta svg,.back svg,.pagination button svg{transition:transform var(--motion-base) var(--ease-premium)}
+.hero-cta:hover{color:var(--orange);border-color:var(--gold)}
+.hero-cta:hover svg{transform:translateX(5px)}
+.back:hover{color:var(--orange);transform:translateX(-3px)}
+.back:hover svg{transform:translateX(-2px)}
+
+.explore{transition:box-shadow var(--motion-slow) var(--ease-premium),border-color var(--motion-base) ease}
+.search:focus-within,.select-wrap:focus-within,.filter-menu:focus-within .filter-trigger{
+  border-color:color-mix(in srgb,var(--orange) 65%,var(--line));
+  box-shadow:var(--focus-ring);
+}
+.search-submit:hover,.primary:hover,.popover-done:hover,.add-shopping:hover{background:var(--green-2);transform:translateY(-2px);box-shadow:0 10px 22px rgba(23,62,48,.18)}
+.search-submit:active,.primary:active,.popover-done:active,.add-shopping:active{transform:translateY(0) scale(.98);box-shadow:none}
+.select-wrap:hover,.filter-trigger:hover{border-color:color-mix(in srgb,var(--green) 30%,var(--line));background:color-mix(in srgb,var(--paper) 90%,var(--sage))}
+.filter-trigger>svg:last-child{transition:transform var(--motion-base) var(--ease-spring)}
+.filter-popover{transform-origin:top center;animation:culina-menu-in 220ms var(--ease-premium) both}
+.filter-scroll button:hover{transform:translateX(3px)}
+.checkmark{transition:background-color var(--motion-fast),border-color var(--motion-fast),transform var(--motion-base) var(--ease-spring)}
+.filter-scroll button.selected .checkmark{transform:scale(1.06)}
+.active-filters>span:hover{border-color:color-mix(in srgb,var(--orange) 35%,var(--line));transform:translateY(-1px)}
+.active-filters button:hover{background:var(--orange);color:#fff;transform:rotate(90deg)}
+.clear-all-filters:hover,.clear-saved:hover{color:var(--gold);transform:translateY(-1px)}
+
+.card{transition:transform var(--motion-base) var(--ease-premium),box-shadow var(--motion-slow) var(--ease-premium),border-color var(--motion-base)}
+.card:focus-within{border-color:color-mix(in srgb,var(--orange) 42%,var(--line));box-shadow:var(--focus-ring),0 24px 48px rgba(25,50,41,.13)}
+.card-image img{transition:transform 700ms var(--ease-premium),filter var(--motion-slow) ease}
+.card:hover .card-image img{transform:scale(1.065);filter:saturate(1.04) contrast(1.02)}
+.card-body h2{transition:color var(--motion-base) ease}
+.card:hover .card-body h2{color:var(--orange)}
+.cuisine{transition:transform var(--motion-base) var(--ease-premium),box-shadow var(--motion-base)}
+.card:hover .cuisine{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,31,24,.12)}
+.heart:hover{transform:scale(1.1) rotate(-5deg);box-shadow:0 9px 22px rgba(0,0,0,.16)}
+.heart:active{transform:scale(.9)}
+.heart.active svg{animation:culina-heart 420ms var(--ease-spring)}
+.pagination button:not(:disabled):hover{background:var(--green-2);transform:translateY(-2px);box-shadow:0 10px 22px rgba(23,62,48,.18)}
+.pagination button:first-child:hover svg{transform:translateX(-3px)}
+.pagination button:last-child:hover svg{transform:translateX(3px)}
+.pagination button:disabled{transform:none;box-shadow:none}
+
+.detail-hero{transition:box-shadow var(--motion-slow) var(--ease-premium)}
+.detail-image{overflow:hidden}
+.detail-image img{transition:transform 1s var(--ease-premium),filter var(--motion-slow) ease}
+.detail-hero:hover .detail-image img{transform:scale(1.025);filter:saturate(1.03)}
+.ingredients li,.instructions li{transition:transform var(--motion-base) var(--ease-premium),border-color var(--motion-base)}
+.ingredients li:hover,.instructions li:hover{transform:translateX(4px);border-color:color-mix(in srgb,var(--orange) 35%,var(--line))}
+.serving-control button:hover,.collection-actions button:hover,.collection-recipe>button:hover,.shopping-item button:hover{background:var(--sage);color:var(--orange);transform:scale(1.06)}
+
+.welcome-backdrop{animation:culina-backdrop-in var(--motion-base) ease both}
+.welcome-dialog{animation:culina-dialog-in 480ms var(--ease-premium) both}
+.welcome-icon{animation:culina-icon-in 620ms 100ms var(--ease-spring) both}
+.welcome-dialog input{transition:border-color var(--motion-base),box-shadow var(--motion-base),background-color var(--motion-base)}
+.welcome-dialog input:focus{box-shadow:var(--focus-ring);background:var(--paper)}
+
+.shopping-item:hover,.collection-grid>article:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--orange) 25%,var(--line));box-shadow:0 18px 38px rgba(25,50,41,.09)}
+.collection-grid>article{transition:transform var(--motion-base) var(--ease-premium),border-color var(--motion-base),box-shadow var(--motion-slow) var(--ease-premium)}
+.collection-recipe:hover{background:var(--sage);transform:translateX(3px)}
+.collection-recipe img{transition:transform var(--motion-slow) var(--ease-premium)}
+.collection-recipe:hover img{transform:scale(1.04)}
+.collection-picker summary{transition:color var(--motion-base),transform var(--motion-base) var(--ease-premium)}
+.collection-picker summary:hover{color:var(--orange);transform:translateX(2px)}
+.collection-picker[open]>label{animation:culina-rise 280ms var(--ease-premium) both}
+
+.cook-mode{animation:culina-backdrop-in var(--motion-base) ease both}
+.cook-mode>header,.cook-mode>footer{animation:culina-fade 500ms var(--ease-premium) both}
+.cook-mode>main{animation:culina-step-in 420ms var(--ease-premium) both}
+.cook-mode button:not(:disabled):hover{transform:translateY(-2px)}
+.cook-mode button:not(:disabled):active{transform:translateY(0) scale(.97)}
+
+@keyframes culina-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes culina-fade{from{opacity:0}to{opacity:1}}
+@keyframes culina-menu-in{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes culina-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes culina-dialog-in{from{opacity:0;transform:translateY(18px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes culina-icon-in{from{opacity:0;transform:rotate(-12deg) scale(.75)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+@keyframes culina-step-in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes culina-heart{0%{transform:scale(.75)}65%{transform:scale(1.24)}100%{transform:scale(1)}}
+@keyframes culina-float{0%,100%{transform:rotate(4deg) translateY(0)}50%{transform:rotate(2deg) translateY(-9px)}}
+@keyframes culina-orbit{to{transform:rotate(378deg)}}
+
+@media(hover:none){
+  .card:hover,.shopping-item:hover,.collection-grid>article:hover{transform:none;box-shadow:var(--shadow)}
+  .card:hover .card-image img,.detail-hero:hover .detail-image img{transform:none;filter:none}
+  .ingredients li:hover,.instructions li:hover,.collection-recipe:hover{transform:none}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero-note,.orbit-two{animation:none!important}
+  .card:hover,.icon-button:hover,.chef-greeting:hover,.saved-link:hover,
+  .search-submit:hover,.primary:hover,.popover-done:hover,.add-shopping:hover,
+  .shopping-item:hover,.collection-grid>article:hover{transform:none}
+}
+
 /* Responsive control hardening: keep custom menus usable at every viewport. */
 .filter-menu{min-width:0}
 .filter-trigger span{min-width:0}

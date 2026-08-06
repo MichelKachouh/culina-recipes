@@ -1152,7 +1152,7 @@ function CookingMode({
           <X />
         </button>
       </header>
-      <main>
+      <main key={step}>
         <span>
           Step {step + 1} of {recipe.instructions.length}
         </span>
