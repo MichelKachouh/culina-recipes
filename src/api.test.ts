@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { clearApiCache, getRecipes } from './api'
+import { clearApiCache, getRecipeSuggestions, getRecipes } from './api'
 
 describe('recipe request composition', () => {
   afterEach(() => { clearApiCache(); vi.unstubAllGlobals() })
@@ -42,5 +42,11 @@ describe('recipe request composition', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ recipes, total: 3, skip: 0, limit: 0 }) }))
     const result = await getRecipes({ page: 1, query: '', tags: ['Dinner', 'Lunch'], sort: 'rating', minRating: 4.8 })
     expect(result.recipes.map((recipe) => recipe.id)).toEqual([1, 2])
+  })
+
+  it('suggests recipes by ingredient from the full catalog', async () => {
+    const recipes = [{ id: 1, name: 'Garden Salad', cuisine: 'Greek', tags: ['Fresh'], ingredients: ['Feta'], mealType: ['Lunch'] }]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ recipes, total: 1, skip: 0, limit: 0 }) }))
+    expect((await getRecipeSuggestions('feta')).map((recipe) => recipe.name)).toEqual(['Garden Salad'])
   })
 })
