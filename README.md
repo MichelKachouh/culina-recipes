@@ -71,18 +71,23 @@ npx playwright install chromium
 
 ```text
 src/
-├── App.tsx          Product views, routing, and UI components
-├── App.css          Design system and responsive layouts
-├── api.ts           Typed API client, caching, and request composition
-├── hooks.ts         Fetch lifecycle and persistent application state
-├── preferences.ts   Local preference serialization and recovery
-├── types.ts         Domain and sorting types
+├── app/             Route composition and application context
+├── components/      Reusable presentation components
+├── domain/          Domain options and rules
+├── features/        Feature-owned persistence repositories
+├── pages/           Route-level screens and orchestration
+├── storage/         Shared serialization primitives
+├── App.tsx          Browser-router entry point
+├── api.ts           Typed recipe API and request caching
+├── hooks.ts         Shared state and request lifecycle hooks
+├── preferences.ts   Profile, theme, and favorite preferences
+├── types.ts         Recipe API types
 └── urlState.ts      Deterministic query-string transitions
 
 e2e/app.spec.ts      Desktop/mobile acceptance and accessibility suite
 ```
 
-The project deliberately keeps its dependency surface small. URL state makes collection views refreshable and shareable; local persistence provides useful personalization without requiring accounts or a backend.
+Route screens are isolated so changes to one workflow do not expand the application entry point. Persistent features own their repositories, while shared storage code handles serialization and recovery. The project deliberately keeps its dependency surface small: URL state makes collection views refreshable and shareable, and local persistence provides personalization without requiring accounts or a backend.
 
 ## Interaction model
 
