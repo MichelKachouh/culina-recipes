@@ -1,49 +1,19 @@
 import type { Recipe } from './types'
 
-const HISTORY_KEY = 'culina-recent-recipes'
-const SHOPPING_KEY = 'culina-shopping-list'
-const COLLECTIONS_KEY = 'culina-collections'
+export { readRecentRecipes, recordRecentRecipe } from './features/history/historyRepository'
+export {
+  ingredientsToShoppingItems,
+  readShoppingList,
+  storeShoppingList,
+  type ShoppingItem,
+} from './features/shopping/shoppingRepository'
+export {
+  readCollections,
+  storeCollections,
+  type RecipeCollection,
+} from './features/collections/collectionsRepository'
 
 export type DietaryKey = 'vegetarian' | 'vegan' | 'glutenFree' | 'dairyFree'
-export type ShoppingItem = { id: string; text: string; recipeName: string; checked: boolean }
-export type RecipeCollection = { id: string; name: string; recipeIds: number[] }
-
-function readJson<T>(key: string, fallback: T, storage: Pick<Storage, 'getItem'> = localStorage): T {
-  try { return JSON.parse(storage.getItem(key) ?? '') as T }
-  catch { return fallback }
-}
-
-export function readRecentRecipes(storage: Pick<Storage, 'getItem'> = localStorage) {
-  return readJson<Recipe[]>(HISTORY_KEY, [], storage)
-}
-
-export function recordRecentRecipe(recipe: Recipe, storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage) {
-  const next = [recipe, ...readRecentRecipes(storage).filter((item) => item.id !== recipe.id)].slice(0, 8)
-  storage.setItem(HISTORY_KEY, JSON.stringify(next))
-  return next
-}
-
-export function readShoppingList(storage: Pick<Storage, 'getItem'> = localStorage) {
-  return readJson<ShoppingItem[]>(SHOPPING_KEY, [], storage)
-}
-
-export function storeShoppingList(items: ShoppingItem[], storage: Pick<Storage, 'setItem'> = localStorage) {
-  storage.setItem(SHOPPING_KEY, JSON.stringify(items))
-  return items
-}
-
-export function ingredientsToShoppingItems(recipe: Recipe): ShoppingItem[] {
-  return recipe.ingredients.map((text, index) => ({ id: `${recipe.id}-${index}`, text, recipeName: recipe.name, checked: false }))
-}
-
-export function readCollections(storage: Pick<Storage, 'getItem'> = localStorage) {
-  return readJson<RecipeCollection[]>(COLLECTIONS_KEY, [], storage)
-}
-
-export function storeCollections(collections: RecipeCollection[], storage: Pick<Storage, 'setItem'> = localStorage) {
-  storage.setItem(COLLECTIONS_KEY, JSON.stringify(collections))
-  return collections
-}
 
 const fractions: Record<string, number> = { '¼': .25, '½': .5, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': .125, '⅜': .375, '⅝': .625, '⅞': .875 }
 
