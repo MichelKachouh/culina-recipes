@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, ListChecks, Pencil, Trash2, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { readCollections, storeCollections, type RecipeCollection } from '../features'
+import { readCollections, storeCollections, type RecipeCollection } from '../features/collections/collectionsRepository'
 import type { Recipe } from '../types'
 import { Header, type ThemeProps } from '../components/ui'
 

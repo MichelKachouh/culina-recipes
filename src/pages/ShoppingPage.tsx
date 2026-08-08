@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ShoppingBasket, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { readShoppingList, storeShoppingList, type ShoppingItem } from '../features'
+import { readShoppingList, storeShoppingList, type ShoppingItem } from '../features/shopping/shoppingRepository'
 import { Header, type ThemeProps } from '../components/ui'
 
 export function ShoppingPage({
